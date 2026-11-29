@@ -8,6 +8,7 @@ import type { SentQuote } from '@/features/sent-quotes/api'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useMoverReviewKeywords } from '@/features/movers/hooks/useMoverReviewKeywords'
 
 vi.mock('next/image', () => ({
   default: ({ alt }: { alt: string }) => <span role="img" aria-label={alt} />,
@@ -19,6 +20,10 @@ vi.mock('@/features/movers/hooks/useMyMover', () => ({
 
 vi.mock('@/features/movers/hooks/useMoverReviews', () => ({
   useMoverReviews: vi.fn(),
+}))
+
+vi.mock('@/features/movers/hooks/useMoverReviewKeywords', () => ({
+  useMoverReviewKeywords: vi.fn(),
 }))
 
 vi.mock('@/features/schedule/hooks/useConfirmedSchedule', () => ({
@@ -102,6 +107,12 @@ describe('MyMoverProfile', () => {
     vi.clearAllMocks()
     vi.mocked(useMyMover).mockReturnValue(createMyMoverResult())
     vi.mocked(useMoverReviews).mockReturnValue(createReviewsResult())
+    vi.mocked(useMoverReviewKeywords).mockReturnValue({
+      keywords: [],
+      isPending: false,
+      isError: false,
+      refetch: vi.fn(),
+    })
     vi.mocked(useConfirmedSchedule).mockReturnValue(createScheduleResult())
   })
 

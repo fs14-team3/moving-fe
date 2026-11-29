@@ -34,6 +34,9 @@ export const queryKeys = {
     // GET /movers/{moverId}/review-summary
     reviewSummary: (moverId: string) =>
       [...queryKeys.movers.all, 'reviewSummary', moverId] as const,
+    // GET /movers/{moverId}/review-keywords
+    reviewKeywords: (moverId: string) =>
+      [...queryKeys.movers.all, 'reviewKeywords', moverId] as const,
     // GET /movers/me (기사님 마이페이지)
     me: () => [...queryKeys.movers.all, 'me'] as const,
   },

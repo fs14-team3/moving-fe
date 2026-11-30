@@ -4,11 +4,13 @@ import ReviewCard from './ReviewCard'
 type ReviewListProps = {
   reviews: Review[]
   showEmptyHint?: boolean
+  selectedKeywordId?: string | null
 }
 
 export default function ReviewList({
   reviews,
   showEmptyHint = true,
+  selectedKeywordId = null,
 }: ReviewListProps) {
   if (reviews.length === 0) {
     return (
@@ -29,7 +31,7 @@ export default function ReviewList({
     <ul>
       {reviews.map((review) => (
         <li key={review.id}>
-          <ReviewCard review={review} />
+          <ReviewCard review={review} selectedKeywordId={selectedKeywordId} />
         </li>
       ))}
     </ul>

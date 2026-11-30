@@ -285,6 +285,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/movers/{moverId}/review-keywords': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** 기사님 리뷰 키워드 목록 조회 */
+    get: operations['listMoverReviewKeywords']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/movers/{moverId}/review-summary': {
     parameters: {
       query?: never
@@ -1859,9 +1876,30 @@ export interface components {
       customerName: string | null
       /** Format: date-time */
       createdAt: string
+      keywordMentions: {
+        keywordId: string
+        evidence: string
+        start: number
+        end: number
+      }[]
     }
     MoverReviewListResponse: components['schemas']['OffsetMeta'] & {
       items: components['schemas']['Review'][]
+    }
+    MoverReviewKeyword: {
+      /** Format: uuid */
+      id: string
+      name: string
+      description: string | null
+      baseKey: string | null
+      parentBaseKey: string | null
+      mentionCount: number
+      positiveCount: number
+      negativeCount: number
+      unclearCount: number
+    }
+    MoverReviewKeywordListResponse: {
+      items: components['schemas']['MoverReviewKeyword'][]
     }
     MoverReviewSummary: {
       reviewCount: number
@@ -2661,6 +2699,8 @@ export interface operations {
         page?: components['parameters']['Page']
         /** @description 페이지당 개수. 생략하면 10 */
         pageSize?: components['parameters']['PageSize']
+        /** 리뷰 필터링에 사용할 키워드 UUID */
+        keywordId?: string
       }
       header?: never
       path: {
@@ -2678,6 +2718,29 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MoverReviewListResponse']
+        }
+      }
+      400: components['responses']['ValidationError']
+      404: components['responses']['NotFound']
+    }
+  }
+  listMoverReviewKeywords: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        moverId: components['parameters']['MoverIdPath']
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MoverReviewKeywordListResponse']
         }
       }
       400: components['responses']['ValidationError']

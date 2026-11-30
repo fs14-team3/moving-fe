@@ -2,6 +2,7 @@
 
 import Button from '@/components/common/button/Button'
 import Pagination from '@/components/common/pagination/Pagination'
+import { useMoverReviewKeywords } from '@/features/movers/hooks/useMoverReviewKeywords'
 import { useMoverReviews } from '@/features/movers/hooks/useMoverReviews'
 import type { MoverDetail } from '@/features/movers/types'
 import { cn } from '@/lib/cn'
@@ -29,6 +30,33 @@ export default function ReviewSection({
 }: ReviewSectionProps) {
   const [page, setPage] = useState(1)
 
+  const [selectedKeywordId, setSelectedKeywordId] = useState<string | null>(
+    null,
+  )
+
+  const canShowKeywords = mover.reviewCount >= 10
+
+  const {
+    keywords,
+    isPending: isKeywordsPending,
+    isError: isKeywordsError,
+    refetch: refetchKeywords,
+  } = useMoverReviewKeywords(mover.id, canShowKeywords)
+
+  const activeKeywordId = canShowKeywords ? selectedKeywordId : null
+
+  function handleKeywordSelect(keywordId: string) {
+    setSelectedKeywordId((current) =>
+      current === keywordId ? null : keywordId,
+    )
+    setPage(1)
+  }
+
+  function handleClearKeyword() {
+    setSelectedKeywordId(null)
+    setPage(1)
+  }
+
   const {
     reviews,
     totalCount,
@@ -41,6 +69,7 @@ export default function ReviewSection({
   } = useMoverReviews(mover.id, {
     page,
     pageSize: PAGE_SIZE,
+    ...(activeKeywordId ? { keywordId: activeKeywordId } : {}),
   })
 
   return (
@@ -51,6 +80,64 @@ export default function ReviewSection({
       )}
     >
       <h2 className="text-xl leading-8 font-semibold">리뷰</h2>
+
+      {canShowKeywords && (
+        <div className="flex flex-col gap-3">
+          <h3 className="text-base font-semibold">리뷰 키워드</h3>
+
+          {isKeywordsPending ? (
+            <p role="status" className="text-sm text-gray-400">
+              키워드를 불러오고 있습니다.
+            </p>
+          ) : isKeywordsError ? (
+            <div className="flex items-center gap-3">
+              <p role="alert" className="text-sm text-gray-400">
+                리뷰 키워드를 불러오지 못했습니다.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetchKeywords()}
+                className="cursor-pointer text-sm font-medium text-primary-400"
+              >
+                다시 시도
+              </button>
+            </div>
+          ) : keywords.length > 0 ? (
+            <div className="flex flex-wrap gap-2" aria-label="리뷰 키워드 필터">
+              <button
+                type="button"
+                aria-pressed={activeKeywordId === null}
+                onClick={handleClearKeyword}
+                className={cn(
+                  'cursor-pointer rounded-full border px-4 py-2 text-sm font-medium',
+                  activeKeywordId === null
+                    ? 'border-primary-400 bg-primary-400 text-white'
+                    : 'border-gray-200 bg-white text-gray-500',
+                )}
+              >
+                전체
+              </button>
+
+              {keywords.map((keyword) => (
+                <button
+                  key={keyword.id}
+                  type="button"
+                  aria-pressed={activeKeywordId === keyword.id}
+                  onClick={() => handleKeywordSelect(keyword.id)}
+                  className={cn(
+                    'cursor-pointer rounded-full border px-4 py-2 text-sm font-medium',
+                    activeKeywordId === keyword.id
+                      ? 'border-primary-400 bg-primary-400 text-white'
+                      : 'border-gray-200 bg-white text-gray-500',
+                  )}
+                >
+                  {keyword.name} {keyword.mentionCount}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      )}
 
       {isPending ? (
         <div
@@ -80,7 +167,17 @@ export default function ReviewSection({
           </Button>
         </div>
       ) : totalCount === 0 ? (
-        <ReviewList reviews={[]} showEmptyHint={showEmptyHint} />
+        activeKeywordId ? (
+          <p className="py-10 text-center text-gray-400">
+            선택한 키워드에 해당하는 리뷰가 없습니다.
+          </p>
+        ) : (
+          <ReviewList
+            reviews={[]}
+            showEmptyHint={showEmptyHint}
+            selectedKeywordId={activeKeywordId}
+          />
+        )
       ) : (
         <>
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
@@ -91,7 +188,7 @@ export default function ReviewSection({
               <div>
                 <RatingStars rating={mover.averageRating} isDecorative />
                 <p className="text-sm leading-6 font-normal text-gray-500">
-                  {totalCount}개의 리뷰
+                  {activeKeywordId ? mover.reviewCount : totalCount}개의 리뷰
                 </p>
               </div>
             </div>
@@ -103,7 +200,7 @@ export default function ReviewSection({
           </div>
 
           <div className="relative">
-            <ReviewList reviews={reviews} />
+            <ReviewList reviews={reviews} selectedKeywordId={activeKeywordId} />
 
             {isPlaceholderData && (
               <div

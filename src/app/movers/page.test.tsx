@@ -97,6 +97,26 @@ vi.mock('@/components/common/dropdown/ServiceDropdown', () => ({
   ),
 }))
 
+vi.mock('@/components/common/dropdown/ReviewKeywordDropdown', () => ({
+  default: ({
+    value,
+    onChange,
+  }: {
+    value?: string
+    onChange?: (value: string) => void
+  }) => (
+    <select
+      aria-label="리뷰 키워드"
+      value={value}
+      onChange={(event) => onChange?.(event.target.value)}
+    >
+      <option value="all">전체</option>
+      <option value="PUNCTUALITY">시간 준수</option>
+      <option value="PACKING">포장</option>
+    </select>
+  ),
+}))
+
 vi.mock('@/components/common/dropdown/SortDropdown', () => ({
   default: ({
     value,
@@ -352,6 +372,58 @@ describe('MoversPage', () => {
 
     fireEvent.change(screen.getByRole('combobox', { name: '지역' }), {
       target: { value: '서울' },
+    })
+
+    expect(navigation.replace).toHaveBeenCalledWith(
+      '/movers?region=%EC%84%9C%EC%9A%B8',
+      { scroll: false },
+    )
+  })
+
+  it('URL의 기본 리뷰 키워드를 검색 조건에 반영한다', () => {
+    navigation.query = 'reviewBaseKey=PACKING&region=%EC%84%9C%EC%9A%B8'
+
+    render(<MoversPage />)
+
+    expect(useMovers).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reviewBaseKey: 'PACKING',
+        region: '서울',
+      }),
+    )
+
+    expect(screen.getByRole('combobox', { name: '리뷰 키워드' })).toHaveValue(
+      'PACKING',
+    )
+
+    expect(screen.getByText('키워드 관련도순')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('combobox', { name: '정렬' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('리뷰 키워드 선택 시 기존 필터를 유지하며 URL을 변경한다', () => {
+    navigation.query = 'region=%EC%84%9C%EC%9A%B8'
+
+    render(<MoversPage />)
+
+    fireEvent.change(screen.getByRole('combobox', { name: '리뷰 키워드' }), {
+      target: { value: 'PACKING' },
+    })
+
+    expect(navigation.replace).toHaveBeenCalledWith(
+      '/movers?region=%EC%84%9C%EC%9A%B8&reviewBaseKey=PACKING',
+      { scroll: false },
+    )
+  })
+
+  it('리뷰 키워드를 전체로 변경하면 키워드 필터만 해제한다', () => {
+    navigation.query = 'region=%EC%84%9C%EC%9A%B8&reviewBaseKey=PACKING'
+
+    render(<MoversPage />)
+
+    fireEvent.change(screen.getByRole('combobox', { name: '리뷰 키워드' }), {
+      target: { value: 'all' },
     })
 
     expect(navigation.replace).toHaveBeenCalledWith(

@@ -4,6 +4,7 @@ import type {
   MoverId,
   MoverListParams,
   MoverListResponse,
+  MoverReviewKeywordListResponse,
   MoverReviewListParams,
   MoverReviewListResponse,
   MoverReviewSummary,
@@ -44,6 +45,14 @@ export async function getMoverReviews(
 export async function getMoverReviewSummary(moverId: MoverId) {
   const { data } = await api.get<MoverReviewSummary>(
     `/movers/${moverId}/review-summary`,
+  )
+
+  return data
+}
+
+export async function getMoverReviewKeywords(moverId: MoverId) {
+  const { data } = await api.get<MoverReviewKeywordListResponse>(
+    `/movers/${moverId}/review-keywords`,
   )
 
   return data

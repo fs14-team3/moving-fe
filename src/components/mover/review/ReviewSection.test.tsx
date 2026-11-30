@@ -5,9 +5,13 @@ import ReviewSection from '@/components/mover/review/ReviewSection'
 import { MOCK_MOVER_DETAILS } from '@/features/movers/fixtures/movers'
 import { MOCK_REVIEWS } from '@/features/movers/fixtures/reviews'
 import { useMoverReviews } from '@/features/movers/hooks/useMoverReviews'
+import { useMoverReviewKeywords } from '@/features/movers/hooks/useMoverReviewKeywords'
 
 vi.mock('@/features/movers/hooks/useMoverReviews', () => ({
   useMoverReviews: vi.fn(),
+}))
+vi.mock('@/features/movers/hooks/useMoverReviewKeywords', () => ({
+  useMoverReviewKeywords: vi.fn(),
 }))
 
 function createReviewsResult(
@@ -32,6 +36,12 @@ describe('ReviewSection', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(useMoverReviews).mockReturnValue(createReviewsResult())
+    vi.mocked(useMoverReviewKeywords).mockReturnValue({
+      keywords: [],
+      isPending: false,
+      isError: false,
+      refetch: vi.fn(),
+    })
   })
 
   it('리뷰를 불러오는 동안 로딩 상태를 보여 준다', () => {

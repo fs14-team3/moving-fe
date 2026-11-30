@@ -13,6 +13,7 @@ import {
 type ChatMessageListProps = {
   messages: ChatMessage[]
   currentUserId: string
+  otherParticipantName: string
 }
 
 type ImageViewerState = {
@@ -23,6 +24,7 @@ type ImageViewerState = {
 export default function ChatMessageList({
   messages,
   currentUserId,
+  otherParticipantName,
 }: ChatMessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const [imageViewer, setImageViewer] = useState<ImageViewerState | null>(null)
@@ -97,7 +99,7 @@ export default function ChatMessageList({
                   >
                     {!isMine && (
                       <p className="mb-1 text-xs font-semibold text-black-300">
-                        {message.senderName ?? '상대방'}
+                        {otherParticipantName}
                       </p>
                     )}
 

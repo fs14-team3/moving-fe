@@ -245,7 +245,11 @@ export default function ChatDetailPage() {
             메시지를 불러오지 못했습니다.
           </div>
         ) : (
-          <ChatMessageList messages={messages} currentUserId={user.id} />
+          <ChatMessageList
+            messages={messages}
+            currentUserId={user.id}
+            otherParticipantName={room.otherParticipant.name}
+          />
         )}
 
         {isReadOnly ? (

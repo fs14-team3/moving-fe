@@ -75,6 +75,12 @@ const user = { id: 'user-1' } as Me
 
 const room = {
   id: 'room-1',
+  otherParticipant: {
+    id: 'user-2',
+    role: 'MOVER',
+    name: 'Mover Nickname',
+    imageUrl: null,
+  },
   quote: { status: 'CONFIRMED' },
 } as ChatRoom
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryKeys'
 import ChatHeader from '@/components/chat/ChatHeader'
 import ChatMessageInput from '@/components/chat/ChatMessageInput'
@@ -39,6 +39,10 @@ export default function ChatDetailPage() {
     data: messageResponse,
     isPending: isMessagesPending,
     isError: isMessagesError,
+    fetchNextPage: fetchPreviousMessages,
+    hasNextPage: hasPreviousMessages,
+    isFetchingNextPage: isFetchingPreviousMessages,
+    isFetchNextPageError: isPreviousMessagesError,
   } = useChatMessages(chatRoomId, Boolean(room && user))
 
   const sendMessage = useSendChatMessage(chatRoomId)
@@ -117,36 +121,42 @@ export default function ChatDetailPage() {
     onMessage: (message) => {
       let isNewMessage = false
 
-      queryClient.setQueryData<ChatMessageListResponse>(
-        queryKeys.chats.messages(chatRoomId),
-        (previous) => {
-          if (!previous) {
-            return previous
-          }
+      queryClient.setQueryData<
+        InfiniteData<ChatMessageListResponse, string | undefined>
+      >(queryKeys.chats.messages(chatRoomId), (previous) => {
+        if (!previous) {
+          return previous
+        }
 
-          if (previous.items.some((item) => item.id === message.id)) {
-            return previous
-          }
+        const isDuplicate = previous.pages.some((page) =>
+          page.items.some((item) => item.id === message.id),
+        )
 
-          isNewMessage = true
+        if (isDuplicate) {
+          return previous
+        }
 
-          return {
-            ...previous,
-            items: [
-              ...previous.items,
-              {
-                id: message.id,
-                chatRoomId: message.chatRoomId,
-                senderId: message.senderId,
-                senderName: message.senderName,
-                content: message.content,
-                createdAt: message.createdAt,
-                images: message.images,
-              },
-            ],
-          }
-        },
-      )
+        isNewMessage = true
+
+        const newMessage = {
+          id: message.id,
+          chatRoomId: message.chatRoomId,
+          senderId: message.senderId,
+          senderName: message.senderName,
+          content: message.content,
+          createdAt: message.createdAt,
+          images: message.images,
+        }
+
+        return {
+          ...previous,
+          pages: previous.pages.map((page, index) =>
+            index === 0
+              ? { ...page, items: [...page.items, newMessage] }
+              : page,
+          ),
+        }
+      })
 
       if (isNewMessage && message.senderId !== userId) {
         markAsReadWhenVisible()
@@ -179,7 +189,7 @@ export default function ChatDetailPage() {
   }
 
   const isReadOnly = room.quote.status === 'NOT_SELECTED'
-  const messages = messageResponse?.items ?? []
+  const messages = messageResponse?.pages.flatMap((page) => page.items) ?? []
 
   async function handleSend(content: string, files: File[]) {
     const groupedFiles = new Map<ChatImageContentType, File[]>()
@@ -245,7 +255,14 @@ export default function ChatDetailPage() {
             메시지를 불러오지 못했습니다.
           </div>
         ) : (
-          <ChatMessageList messages={messages} currentUserId={user.id} />
+          <ChatMessageList
+            messages={messages}
+            currentUserId={user.id}
+            hasPreviousPage={Boolean(hasPreviousMessages)}
+            isFetchingPreviousPage={isFetchingPreviousMessages}
+            isPreviousMessagesError={isPreviousMessagesError}
+            fetchPreviousPage={fetchPreviousMessages}
+          />
         )}
 
         {isReadOnly ? (

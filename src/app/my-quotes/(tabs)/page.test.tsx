@@ -243,18 +243,68 @@ describe('PendingQuotesPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('견적을 확정한 요청이면 견적을 불러오지 않고 빈 목록을 보여 준다', async () => {
+  it.each(['CONFIRMED', 'COMPLETED'] as const)(
+    '견적을 확정한 요청(%s)이면 확정한 견적을 보여 주고 상세로 이동할 수 있다',
+    async (status) => {
+      mockGetActiveMoveRequest.mockResolvedValue({
+        moveRequest: { ...MOCK_MOVE_REQUEST, status, quoteCount: 2 },
+      })
+      mockGetRequestQuotes.mockResolvedValue({
+        items: [createQuote('quote-2', '이코드', { status: 'CONFIRMED' })],
+      })
+
+      renderPage()
+
+      const card = await findCard('이코드')
+      expect(within(card).getByText('확정견적')).toBeInTheDocument()
+      expect(within(card).getByText('180,000원')).toBeInTheDocument()
+      expect(
+        within(card).getByRole('link', {
+          name: '이코드 기사님 확정 견적 상세보기',
+        }),
+      ).toHaveAttribute('href', '/my-quotes/quote-2')
+      expect(mockGetRequestQuotes).toHaveBeenCalledWith('request-1', {
+        status: 'CONFIRMED',
+      })
+      // 견적을 기다리는 안내, 확정하기, 삭제하기는 보이지 않는다.
+      expect(screen.queryByText(/기사님들이 열심히 확인 중이에요/)).toBeNull()
+      expect(screen.queryByRole('button', { name: /견적 확정하기/ })).toBeNull()
+      expect(screen.queryByRole('button', { name: '삭제하기' })).toBeNull()
+    },
+  )
+
+  it('확정한 견적을 찾지 못하면 안내를 보여 준다', async () => {
     mockGetActiveMoveRequest.mockResolvedValue({
       moveRequest: { ...MOCK_MOVE_REQUEST, status: 'CONFIRMED' },
     })
+    mockGetRequestQuotes.mockResolvedValue({ items: [] })
 
     renderPage()
 
     expect(
-      await screen.findByText(/기사님들이 열심히 확인 중이에요/),
+      await screen.findByText('확정한 견적을 찾지 못했어요'),
     ).toBeInTheDocument()
-    expect(mockGetRequestQuotes).not.toHaveBeenCalled()
-    expect(screen.queryByRole('button', { name: '삭제하기' })).toBeNull()
+  })
+
+  it('확정한 견적을 불러오지 못하면 알리고, 다시 시도를 누르면 다시 불러온다', async () => {
+    const user = userEvent.setup()
+    mockGetActiveMoveRequest.mockResolvedValue({
+      moveRequest: { ...MOCK_MOVE_REQUEST, status: 'CONFIRMED' },
+    })
+    mockGetRequestQuotes
+      .mockRejectedValueOnce(new Error('서버 오류'))
+      .mockResolvedValueOnce({
+        items: [createQuote('quote-2', '이코드', { status: 'CONFIRMED' })],
+      })
+
+    renderPage()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '확정한 견적을 불러오지 못했습니다.',
+    )
+    await user.click(screen.getByRole('button', { name: '다시 시도' }))
+
+    expect(await findCard('이코드')).toBeInTheDocument()
   })
 
   it('견적이 없는 요청은 확인 모달을 거쳐 삭제하고, 견적 요청 안내를 보여 준다', async () => {

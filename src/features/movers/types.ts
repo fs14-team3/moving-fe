@@ -31,3 +31,6 @@ export type MoverReviewListParams = NonNullable<
 export type MoverReviewListResponse = Schemas['MoverReviewListResponse']
 
 export type MoverReviewSummary = Schemas['MoverReviewSummary']
+
+export type MoverReviewKeywordListResponse =
+  Schemas['MoverReviewKeywordListResponse']

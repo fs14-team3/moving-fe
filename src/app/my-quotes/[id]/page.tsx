@@ -29,6 +29,7 @@ import {
   shareToFacebook,
   shareToKakao,
 } from '@/features/share/utils'
+import { useBottomBarHeight } from '@/hooks/useBottomBarHeight'
 import { cn } from '@/lib/cn'
 import { getOptionLabel } from '@/lib/options'
 import { Heart, Star } from 'lucide-react'
@@ -38,6 +39,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 export default function QuoteDetail() {
+  const bottomBarRef = useBottomBarHeight()
+
   // 라우팅 및 API 상태
   const { id } = useParams<{ id: string }>()
 
@@ -295,7 +298,10 @@ export default function QuoteDetail() {
 
           <aside>
             {isQuotePending && (
-              <section className="fixed inset-x-0 bottom-0 z-50 bg-gray-50 px-6 py-7 md:px-18 lg:static lg:border-b lg:border-line-100 lg:px-0 lg:pb-10">
+              <section
+                ref={bottomBarRef}
+                className="fixed inset-x-0 bottom-0 z-50 bg-gray-50 px-6 py-7 md:px-18 lg:static lg:border-b lg:border-line-100 lg:px-0 lg:pb-10"
+              >
                 <p className="hidden text-lg leading-6 font-semibold text-gray-400 lg:block">
                   견적가
                 </p>

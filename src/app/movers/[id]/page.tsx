@@ -22,6 +22,7 @@ import {
   shareToFacebook,
   shareToKakao,
 } from '@/features/share/utils'
+import { useBottomBarHeight } from '@/hooks/useBottomBarHeight'
 import { isApiError } from '@/lib/api-error'
 import { Heart, LoaderCircle, Star } from 'lucide-react'
 import Image from 'next/image'
@@ -31,6 +32,7 @@ import { toast } from 'sonner'
 
 export default function MoverDetailPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const bottomBarRef = useBottomBarHeight()
 
   // 라우팅 및 API 상태
   const router = useRouter()
@@ -376,7 +378,10 @@ export default function MoverDetailPage() {
           </article>
 
           <div className="lg:col-start-2 lg:row-start-1">
-            <aside className="fixed inset-x-0 bottom-0 z-50 bg-background-100 px-6 py-7 lg:static lg:flex lg:flex-col lg:gap-4 lg:bg-transparent lg:p-0">
+            <aside
+              ref={bottomBarRef}
+              className="fixed inset-x-0 bottom-0 z-50 bg-background-100 px-6 py-7 lg:static lg:flex lg:flex-col lg:gap-4 lg:bg-transparent lg:p-0"
+            >
               <p className="hidden text-lg leading-7 font-semibold lg:block">
                 {nickname} 기사님에게 <br />
                 지정 견적을 요청해보세요!

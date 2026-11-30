@@ -37,7 +37,9 @@ export default function TopButton() {
         aria-label="페이지 상단으로 이동"
         onClick={scrollToTop}
         className="fixed right-6 z-40 flex size-10 cursor-pointer items-center justify-center rounded-full border border-line-200 bg-white text-black-400 shadow-sm hover:bg-gray-100"
-        style={{ bottom: 'calc(var(--bottom-bar-height, 0px) + 1.5rem)' }}
+        style={{
+          bottom: 'max(24px, calc(var(--bottom-bar-height, 0px) + 10px))',
+        }}
       >
         <ChevronUp aria-hidden className="size-5" />
       </button>

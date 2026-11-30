@@ -44,7 +44,7 @@ export default function FavoriteMoverCard({ mover }: FavoriteMoverCardProps) {
           width={50}
           height={50}
           alt=""
-          className="rounded-xl"
+          className="size-[50px] shrink-0 rounded-xl object-cover"
         />
         <div className="flex flex-col justify-between">
           <div className="flex items-center gap-1">

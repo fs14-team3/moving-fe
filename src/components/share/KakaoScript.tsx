@@ -8,7 +8,10 @@ export default function KakaoScript() {
   const kakaoKey = process.env.NEXT_PUBLIC_KAKAO_JS_KEY
 
   function initializeKakao() {
-    if (!kakaoKey) return null
+    if (!kakaoKey) {
+      console.warn('[Kakao] NEXT_PUBLIC_KAKAO_JS_KEY가 설정되지 않았습니다.')
+      return
+    }
 
     if (window.Kakao && !window.Kakao.isInitialized()) {
       window.Kakao.init(kakaoKey)

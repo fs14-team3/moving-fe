@@ -275,6 +275,9 @@ export interface paths {
      * 기사님이 받은 리뷰 (페이지네이션)
      * @description 공개 API. 기사님 본인 마이페이지에서도 사용합니다.
      *     최근에 작성된 리뷰부터 보여주며, 작성자 이름은 첫 글자만 남기고 `*`로 가립니다.
+     *     keywordId를 지정하면 해당 키워드가 포함된 리뷰만 조회합니다.
+     *     keywordId를 지정하지 않으면 전체 리뷰를 조회합니다.
+     *     리뷰가 10개 미만인 기사님은 키워드 필터 적용 시 빈 목록을 반환합니다.
      */
     get: operations['listMoverReviews']
     put?: never
@@ -292,7 +295,14 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** 기사님 리뷰 키워드 목록 조회 */
+    /**
+     * 기사님 리뷰 키워드 목록 조회
+     * @description 공개 API. 기사님이 받은 리뷰에서 분석된 키워드 목록을 조회합니다.
+     *     리뷰가 10개 이상인 기사님의 키워드별 전체 언급 횟수,
+     *     긍정·부정·불명확 평가 횟수를 반환합니다.
+     *     키워드는 전체 언급 횟수 내림차순으로 정렬합니다.
+     *     리뷰가 10개 미만이면 키워드 정보를 공개하지 않고 빈 목록을 반환합니다.
+     */
     get: operations['listMoverReviewKeywords']
     put?: never
     post?: never
@@ -1876,16 +1886,22 @@ export interface components {
       customerName: string | null
       /** Format: date-time */
       createdAt: string
+      /** @description 선택한 키워드의 리뷰 원문 근거 목록 */
       keywordMentions: {
+        /** Format: uuid */
         keywordId: string
+        /** @description Gemini가 분석 근거로 사용한 원문 구절 */
         evidence: string
+        /** @description 원문에서 근거 구절이 시작하는 위치 */
         start: number
+        /** @description 원문에서 근거 구절이 끝나는 위치(미포함) */
         end: number
       }[]
     }
     MoverReviewListResponse: components['schemas']['OffsetMeta'] & {
       items: components['schemas']['Review'][]
     }
+    /** @description 기사님 리뷰 키워드 및 평가별 언급 횟수 */
     MoverReviewKeyword: {
       /** Format: uuid */
       id: string
@@ -1899,6 +1915,7 @@ export interface components {
       unclearCount: number
     }
     MoverReviewKeywordListResponse: {
+      /** @description 리뷰 10개 미만이면 빈 배열을 반환합니다. */
       items: components['schemas']['MoverReviewKeyword'][]
     }
     MoverReviewSummary: {
@@ -2053,6 +2070,18 @@ export interface components {
     ChatListResponse: components['schemas']['CursorMeta'] & {
       items: components['schemas']['ChatRoomListItem'][]
     }
+    /**
+     * @description 리뷰 분석에 사용하는 기본 키워드 분류
+     * @enum {string}
+     */
+    ReviewKeywordBaseKey:
+      | 'PUNCTUALITY'
+      | 'PACKING'
+      | 'HANDLING'
+      | 'EFFICIENCY'
+      | 'COMMUNICATION'
+      | 'PRICE'
+      | 'PROFESSIONALISM'
   }
   responses: {
     /** @description `VALIDATION_ERROR`. `details`에 유효하지 않은 필드별 정보가 담깁니다. */
@@ -2629,11 +2658,15 @@ export interface operations {
       query?: {
         /** @description 기사님 별명, 한 줄 소개 또는 상세 설명 부분 검색 (대소문자 구분 없음). 앞뒤 공백은 제거하며, 빈 값이면 적용하지 않습니다. */
         keyword?: string
+        /** @description 특정 리뷰 키워드 UUID로 기사님을 검색합니다. 긍정 언급이 있는 기사님만 조회합니다. */
+        reviewKeywordId?: string
+        /** @description 기본 리뷰 키워드 및 하위 세부 키워드에 긍정 언급이 있는 기사님을 검색합니다. reviewKeywordId와 함께 전달하면 reviewBaseKey를 우선 적용합니다. */
+        reviewBaseKey?: components['schemas']['ReviewKeywordBaseKey']
         /** @description 서비스 지역에 이 지역이 포함된 기사님만 조회합니다. 빈 값이면 적용하지 않습니다. */
         region?: components['schemas']['Region']
         /** @description 이 서비스를 제공하는 기사님만 조회합니다. */
         serviceType?: components['schemas']['ServiceType']
-        /** @description 생략하면 `REVIEW_COUNT` */
+        /** @description 생략하면 `REVIEW_COUNT`. 리뷰 키워드 필터 적용 시에는 sort와 관계없이 긍정 언급 횟수 내림차순으로 정렬합니다. */
         sort?: components['schemas']['MoverSort']
         /** @description 이전 페이지의 `nextCursor`. 첫 페이지에서는 생략합니다. */
         cursor?: components['parameters']['Cursor']
@@ -2699,7 +2732,7 @@ export interface operations {
         page?: components['parameters']['Page']
         /** @description 페이지당 개수. 생략하면 10 */
         pageSize?: components['parameters']['PageSize']
-        /** 리뷰 필터링에 사용할 키워드 UUID */
+        /** @description 리뷰 필터링에 사용할 키워드 UUID */
         keywordId?: string
       }
       header?: never
@@ -2729,12 +2762,14 @@ export interface operations {
       query?: never
       header?: never
       path: {
+        /** @description 기사님의 user id */
         moverId: components['parameters']['MoverIdPath']
       }
       cookie?: never
     }
     requestBody?: never
     responses: {
+      /** @description 키워드 목록 조회 성공. 리뷰가 10개 미만이면 `items`는 빈 배열입니다. */
       200: {
         headers: {
           [name: string]: unknown

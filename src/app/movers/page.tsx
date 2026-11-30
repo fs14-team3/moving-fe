@@ -18,8 +18,10 @@ import { cn } from '@/lib/cn'
 import { LoaderCircle, RotateCcw } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useRef, useState } from 'react'
+import ReviewKeywordDropdown from '@/components/common/dropdown/ReviewKeywordDropdown'
+import { REVIEW_BASE_KEY_OPTIONS } from '@/constants/reviewBaseKeys'
 
-type FilterKey = 'keyword' | 'serviceType' | 'region' | 'sort'
+type FilterKey = 'keyword' | 'reviewBaseKey' | 'serviceType' | 'region' | 'sort'
 
 function MoversPageContent() {
   const searchParams = useSearchParams()
@@ -28,6 +30,9 @@ function MoversPageContent() {
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const keyword = searchParams.get('keyword') ?? ''
+  const reviewBaseKey = REVIEW_BASE_KEY_OPTIONS.find(
+    (option) => option.value === searchParams.get('reviewBaseKey'),
+  )?.value
   const serviceType = SERVICE_TYPE_OPTIONS.find(
     (option) => option.value === searchParams.get('serviceType'),
   )?.value
@@ -42,6 +47,7 @@ function MoversPageContent() {
 
   const filters: MoverListFilters = {
     keyword: keyword || undefined,
+    reviewBaseKey,
     serviceType,
     region,
     sort,
@@ -150,6 +156,15 @@ function MoversPageContent() {
                   )
                 }
               />
+              <ReviewKeywordDropdown
+                value={reviewBaseKey ?? 'all'}
+                onChange={(value) =>
+                  updateFilter(
+                    'reviewBaseKey',
+                    value === 'all' ? undefined : value,
+                  )
+                }
+              />
               <button
                 type="button"
                 aria-label="검색 조건 초기화"
@@ -166,12 +181,19 @@ function MoversPageContent() {
               </button>
             </div>
 
-            <SortDropdown
-              value={sort ?? 'REVIEW_COUNT'}
-              onChange={(sort) =>
-                updateFilter('sort', sort === 'REVIEW_COUNT' ? undefined : sort)
-              }
-            />
+            {reviewBaseKey ? (
+              <span className="text-sm text-gray-400">키워드 관련도순</span>
+            ) : (
+              <SortDropdown
+                value={sort ?? 'REVIEW_COUNT'}
+                onChange={(sort) =>
+                  updateFilter(
+                    'sort',
+                    sort === 'REVIEW_COUNT' ? undefined : sort,
+                  )
+                }
+              />
+            )}
           </div>
         </section>
 

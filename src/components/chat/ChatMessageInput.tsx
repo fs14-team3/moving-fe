@@ -10,6 +10,8 @@ import {
 } from 'react'
 import Image from 'next/image'
 import { ImagePlus, Send, Smile, X } from 'lucide-react'
+import { toast } from 'sonner'
+import { TOAST_MESSAGES } from '@/constants/ToastMessage'
 import { getImageFileError } from '@/features/profile/lib/validation'
 
 const EMOJIS = [
@@ -114,6 +116,8 @@ export default function ChatMessageInput({
   }, [content])
 
   function handleEmojiSelect(emoji: string) {
+    if (disabled || isSubmitting) return
+
     const textarea = textareaRef.current
 
     if (!textarea) return
@@ -133,6 +137,8 @@ export default function ChatMessageInput({
   }
 
   function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
+    if (disabled || isSubmitting) return
+
     const files = Array.from(event.target.files ?? [])
     if (files.length === 0) return
 
@@ -164,6 +170,8 @@ export default function ChatMessageInput({
   }
 
   function handleFileRemove(index: number) {
+    if (disabled || isSubmitting) return
+
     const removedUrl = previewUrls[index]
 
     if (removedUrl) {
@@ -198,6 +206,7 @@ export default function ChatMessageInput({
     }
 
     setIsSubmitting(true)
+    setIsEmojiPickerOpen(false)
 
     try {
       await onSend(trimmedContent, selectedFiles)
@@ -216,6 +225,8 @@ export default function ChatMessageInput({
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
+    } catch {
+      toast.error(TOAST_MESSAGES.chat.sendFailed)
     } finally {
       setIsSubmitting(false)
     }
@@ -232,6 +243,7 @@ export default function ChatMessageInput({
         accept="image/jpeg,image/png,image/webp"
         multiple
         onChange={handleFileSelect}
+        disabled={disabled || isSubmitting}
         className="hidden"
       />
       {(selectedFiles.length > 0 || fileError) && (
@@ -262,7 +274,8 @@ export default function ChatMessageInput({
                       type="button"
                       aria-label={`첨부 이미지 ${index + 1} 삭제`}
                       onClick={() => handleFileRemove(index)}
-                      className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-black-400 text-white"
+                      disabled={disabled || isSubmitting}
+                      className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-black-400 text-white disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <X size={14} />
                     </button>
@@ -286,7 +299,7 @@ export default function ChatMessageInput({
             event.currentTarget.form?.requestSubmit()
           }
         }}
-        disabled={disabled}
+        disabled={disabled || isSubmitting}
         rows={1}
         maxLength={1000}
         placeholder="메시지를 입력해 주세요."
@@ -305,7 +318,7 @@ export default function ChatMessageInput({
         <button
           ref={emojiButtonRef}
           type="button"
-          disabled={disabled}
+          disabled={disabled || isSubmitting}
           onClick={() => setIsEmojiPickerOpen((prev) => !prev)}
           aria-label="이모지 선택"
           aria-expanded={isEmojiPickerOpen}
@@ -326,6 +339,7 @@ export default function ChatMessageInput({
               <button
                 key={emoji}
                 type="button"
+                disabled={disabled || isSubmitting}
                 onClick={() => handleEmojiSelect(emoji)}
                 aria-label={`${emoji} 이모지 삽입`}
                 className="flex size-9 items-center justify-center rounded-lg text-xl transition-colors hover:bg-background-100"

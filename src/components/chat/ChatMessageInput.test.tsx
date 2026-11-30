@@ -1,7 +1,16 @@
-﻿import { fireEvent, render, screen } from '@testing-library/react'
+﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { TOAST_MESSAGES } from '@/constants/ToastMessage'
 import ChatMessageInput from '@/components/chat/ChatMessageInput'
+
+const { toast } = vi.hoisted(() => ({
+  toast: {
+    error: vi.fn(),
+  },
+}))
+
+vi.mock('sonner', () => ({ toast }))
 
 describe('ChatMessageInput', () => {
   it('이모지 버튼을 누르면 선택 팝업을 연다', async () => {
@@ -266,5 +275,69 @@ describe('ChatMessageInput', () => {
     expect(
       screen.queryByRole('img', { name: '첨부 이미지 1' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('메시지 전송에 실패하면 오류 토스트를 표시하고 입력과 첨부 이미지를 유지한다', async () => {
+    const user = userEvent.setup()
+    const onSend = vi.fn().mockRejectedValue(new Error('전송 실패'))
+
+    render(<ChatMessageInput onSend={onSend} />)
+
+    const textarea = screen.getByPlaceholderText('메시지를 입력해 주세요.')
+    const fileInput = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement
+    const file = new File(['image'], 'photo.jpg', { type: 'image/jpeg' })
+
+    await user.type(textarea, '안녕하세요')
+    await user.upload(fileInput, file)
+    await user.click(screen.getByRole('button', { name: '메시지 전송' }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(TOAST_MESSAGES.chat.sendFailed)
+    })
+
+    expect(textarea).toHaveValue('안녕하세요')
+    expect(
+      screen.getByRole('img', { name: '첨부 이미지 1' }),
+    ).toBeInTheDocument()
+  })
+
+  it('메시지 전송 중에는 입력, 이모지 선택, 이미지 추가 및 삭제를 막는다', async () => {
+    const user = userEvent.setup()
+
+    let resolveSend!: () => void
+    const onSend = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSend = resolve
+        }),
+    )
+
+    render(<ChatMessageInput onSend={onSend} />)
+
+    const textarea = screen.getByPlaceholderText('메시지를 입력해 주세요.')
+    const fileInput = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement
+    const file = new File(['image'], 'photo.jpg', { type: 'image/jpeg' })
+
+    await user.type(textarea, '안녕하세요')
+    await user.upload(fileInput, file)
+    await user.click(screen.getByRole('button', { name: '메시지 전송' }))
+
+    expect(textarea).toBeDisabled()
+    expect(screen.getByRole('button', { name: '이모지 선택' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '이미지 첨부' })).toBeDisabled()
+    expect(fileInput).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: '첨부 이미지 1 삭제' }),
+    ).toBeDisabled()
+
+    resolveSend()
+
+    await waitFor(() => {
+      expect(textarea).toHaveValue('')
+    })
   })
 })

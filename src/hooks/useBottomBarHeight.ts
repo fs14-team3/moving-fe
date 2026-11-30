@@ -17,12 +17,13 @@ export function useBottomBarHeight() {
     }
 
     update()
-    const observer = new ResizeObserver(update)
-    observer.observe(el)
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+    observer?.observe(el)
     window.addEventListener('resize', update)
 
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       window.removeEventListener('resize', update)
       root.style.removeProperty('--bottom-bar-height')
     }

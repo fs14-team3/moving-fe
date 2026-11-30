@@ -380,7 +380,7 @@ export default function MoverDetailPage() {
           <div className="lg:col-start-2 lg:row-start-1">
             <aside
               ref={bottomBarRef}
-              className="fixed inset-x-0 bottom-0 z-50 bg-background-100 px-6 py-7 lg:static lg:flex lg:flex-col lg:gap-4 lg:bg-transparent lg:p-0"
+              className="fixed inset-x-0 bottom-0 z-50 bg-gray-50 px-6 py-7 lg:static lg:flex lg:flex-col lg:gap-4 lg:bg-transparent lg:p-0"
             >
               <p className="hidden text-lg leading-7 font-semibold lg:block">
                 {nickname} 기사님에게 <br />

@@ -91,6 +91,7 @@ const incomingMessage: ChatSocketMessage = {
   senderName: '상대방',
   content: '안녕하세요',
   createdAt: '2026-11-25T10:00:00.000Z',
+  images: [],
 }
 
 let messageCache: ChatMessageListResponse | undefined
@@ -143,9 +144,13 @@ describe('ChatDetailPage 읽음 처리', () => {
     })
 
     mocks.useChatRooms.mockReturnValue({
-      data: { items: [room] },
+      rooms: [room],
       isPending: false,
       isError: false,
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      fetchNextPage: vi.fn().mockResolvedValue(undefined),
     })
 
     mocks.useChatMessages.mockReturnValue({
@@ -264,6 +269,83 @@ describe('ChatDetailPage 읽음 처리', () => {
 
     expect(mocks.markAsRead).toHaveBeenCalledTimes(1)
   })
+
+  it('첫 페이지에 채팅방이 없으면 다음 페이지를 조회한다', () => {
+    const fetchNextPage = vi.fn().mockResolvedValue(undefined)
+
+    mocks.useChatRooms.mockReturnValue({
+      rooms: [],
+      isPending: false,
+      isError: false,
+      hasNextPage: true,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      fetchNextPage,
+    })
+
+    renderPage()
+
+    expect(fetchNextPage).toHaveBeenCalledTimes(1)
+  })
+
+  it('목록에 채팅방이 없으면 찾을 때까지 다음 페이지를 순차 조회한다', () => {
+    const fetchNextPage = vi.fn().mockResolvedValue(undefined)
+    const anotherRoom = {
+      id: 'room-2',
+      quote: { status: 'CONFIRMED' },
+    } as ChatRoom
+    const thirdRoom = {
+      id: 'room-3',
+      quote: { status: 'CONFIRMED' },
+    } as ChatRoom
+
+    mocks.useChatRooms.mockReturnValue({
+      rooms: [],
+      isPending: false,
+      isError: false,
+      hasNextPage: true,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      fetchNextPage,
+    })
+
+    const view = renderPage()
+
+    expect(fetchNextPage).toHaveBeenCalledTimes(1)
+
+    mocks.useChatRooms.mockReturnValue({
+      rooms: [anotherRoom],
+      isPending: false,
+      isError: false,
+      hasNextPage: true,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      fetchNextPage,
+    })
+
+    act(() => {
+      view.rerender(<ChatDetailPage />)
+    })
+
+    expect(fetchNextPage).toHaveBeenCalledTimes(2)
+
+    mocks.useChatRooms.mockReturnValue({
+      rooms: [anotherRoom, thirdRoom, room],
+      isPending: false,
+      isError: false,
+      hasNextPage: true,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      fetchNextPage,
+    })
+
+    act(() => {
+      view.rerender(<ChatDetailPage />)
+    })
+
+    expect(fetchNextPage).toHaveBeenCalledTimes(2)
+  })
+
   it('메시지 캐시가 없으면 읽음 처리하지 않는다', () => {
     renderPage()
     mocks.markAsRead.mockClear()

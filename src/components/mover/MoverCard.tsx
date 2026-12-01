@@ -101,7 +101,7 @@ export default function MoverCard({
           width={50}
           height={50}
           alt=""
-          className="col-start-1 row-start-2 rounded-xl md:row-span-2 md:row-start-1 md:size-[134px]"
+          className="col-start-1 row-start-2 size-[50px] shrink-0 rounded-xl object-cover md:row-span-2 md:row-start-1 md:size-[134px]"
         />
 
         <div className="col-span-2 row-start-1 border-b border-line-100 pb-4 md:col-span-1 md:col-start-2 md:row-start-1 md:border-none md:pb-0">

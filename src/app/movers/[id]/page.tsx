@@ -9,7 +9,6 @@ import ReviewSummary from '@/components/mover/review/ReviewSummary'
 import ServiceTypeChip from '@/components/mover/ServiceTypeChip'
 import KakaoScript from '@/components/share/KakaoScript'
 import { SERVICE_TYPE_OPTIONS } from '@/constants/services'
-import { getOptionLabel } from '@/lib/options'
 import { TOAST_MESSAGES } from '@/constants/ToastMessage'
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser'
 import { useAddFavorite } from '@/features/favorites/hooks/useAddFavorite'
@@ -24,6 +23,7 @@ import {
 } from '@/features/share/utils'
 import { useBottomBarHeight } from '@/hooks/useBottomBarHeight'
 import { isApiError } from '@/lib/api-error'
+import { getOptionLabel } from '@/lib/options'
 import { Heart, LoaderCircle, Star } from 'lucide-react'
 import Image from 'next/image'
 import { useParams, useRouter } from 'next/navigation'
@@ -243,9 +243,9 @@ export default function MoverDetailPage() {
             <Image
               src={imageUrl}
               width={60}
-              height={64}
+              height={60}
               alt={`${nickname} 기사님 프로필`}
-              className="absolute top-20 left-9 h-16 w-15 rounded-xl object-cover md:top-20 md:left-18 md:h-[106px] md:w-25 md:rounded-2xl lg:top-[122px] lg:left-18 lg:h-[137px] lg:w-[129px]"
+              className="absolute top-20 left-9 size-15 rounded-xl object-cover md:top-20 md:left-18 md:size-25 md:rounded-2xl lg:top-[122px] lg:left-18 lg:size-[129px]"
             />
           </div>
         </header>

@@ -15,6 +15,11 @@ import { useSendChatMessage } from '@/features/chat/hooks/useSendChatMessage'
 import { useMarkChatRoomAsRead } from '@/features/chat/hooks/useMarkChatRoomAsRead'
 import { useChatRoomSocket } from '@/features/chat/hooks/useChatRoomSocket'
 import type { ChatMessageListResponse } from '@/features/chat/types'
+import {
+  createChatImageUploads,
+  uploadChatImage,
+  type ChatImageContentType,
+} from '@/features/chat/api'
 
 export default function ChatDetailPage() {
   const params = useParams<{ chatRoomId: string }>()
@@ -23,12 +28,44 @@ export default function ChatDetailPage() {
 
   const { user, isPending: isUserPending } = useCurrentUser()
   const {
-    data: rooms,
+    rooms,
     isPending: isRoomsPending,
     isError: isRoomsError,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
   } = useChatRooms()
 
-  const room = rooms?.items.find((item) => item.id === chatRoomId)
+  const room = rooms.find((item) => item.id === chatRoomId)
+
+  useEffect(() => {
+    if (
+      !user ||
+      isUserPending ||
+      isRoomsPending ||
+      isRoomsError ||
+      room ||
+      !hasNextPage ||
+      isFetchingNextPage ||
+      isFetchNextPageError
+    ) {
+      return
+    }
+
+    void fetchNextPage()
+  }, [
+    user,
+    isUserPending,
+    isRoomsPending,
+    isRoomsError,
+    room,
+    rooms.length,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  ])
 
   const {
     data: messageResponse,
@@ -136,6 +173,7 @@ export default function ChatDetailPage() {
                 senderName: message.senderName,
                 content: message.content,
                 createdAt: message.createdAt,
+                images: message.images,
               },
             ],
           }
@@ -148,10 +186,31 @@ export default function ChatDetailPage() {
     },
   })
 
-  if (isUserPending || isRoomsPending) {
+  if (
+    isUserPending ||
+    isRoomsPending ||
+    (!room && (hasNextPage || isFetchingNextPage) && !isFetchNextPageError)
+  ) {
     return (
       <main className="flex min-h-page items-center justify-center text-sm text-gray-500">
         채팅방을 불러오는 중입니다.
+      </main>
+    )
+  }
+
+  if (!room && isFetchNextPageError) {
+    return (
+      <main className="flex min-h-page flex-col items-center justify-center px-4 text-center">
+        <p className="font-semibold text-red-500">
+          채팅방을 찾기 위한 목록을 불러오지 못했습니다.
+        </p>
+        <button
+          type="button"
+          onClick={() => void fetchNextPage()}
+          className="mt-4 text-sm font-semibold text-primary-400 hover:underline"
+        >
+          다시 시도
+        </button>
       </main>
     )
   }
@@ -175,8 +234,54 @@ export default function ChatDetailPage() {
   const isReadOnly = room.quote.status === 'NOT_SELECTED'
   const messages = messageResponse?.items ?? []
 
-  function handleSend(content: string) {
-    sendMessage.mutate(content)
+  async function handleSend(content: string, files: File[]) {
+    const groupedFiles = new Map<ChatImageContentType, File[]>()
+
+    for (const file of files) {
+      const contentType = file.type as ChatImageContentType
+      const group = groupedFiles.get(contentType) ?? []
+
+      group.push(file)
+      groupedFiles.set(contentType, group)
+    }
+
+    const uploadIdsByFile = new Map<File, string>()
+
+    for (const [contentType, groupFiles] of groupedFiles) {
+      const uploads = await createChatImageUploads(
+        chatRoomId,
+        groupFiles.length,
+        contentType,
+      )
+
+      if (uploads.length !== groupFiles.length) {
+        throw new Error('이미지 업로드 정보가 올바르지 않습니다.')
+      }
+
+      await Promise.all(
+        uploads.map(async (upload, index) => {
+          const file = groupFiles[index]
+
+          await uploadChatImage(upload, file)
+          uploadIdsByFile.set(file, upload.uploadId)
+        }),
+      )
+    }
+
+    const imageUploadIds = files.map((file) => {
+      const uploadId = uploadIdsByFile.get(file)
+
+      if (!uploadId) {
+        throw new Error('이미지 업로드에 실패했습니다.')
+      }
+
+      return uploadId
+    })
+
+    await sendMessage.mutateAsync({
+      content,
+      imageUploadIds,
+    })
   }
 
   return (

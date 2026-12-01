@@ -6,8 +6,8 @@ import ReviewSection from '@/components/mover/review/ReviewSection'
 import ScheduleSection from '@/components/mover/schedule/ScheduleSection'
 import UpcomingSchedule from '@/components/mover/schedule/UpcomingSchedule'
 import { SERVICE_TYPE_OPTIONS } from '@/constants/services'
-import { getOptionLabel } from '@/lib/options'
 import { useMyMover } from '@/features/movers/hooks/useMyMover'
+import { getOptionLabel } from '@/lib/options'
 import { Heart, LoaderCircle, PencilLine } from 'lucide-react'
 import Image from 'next/image'
 
@@ -88,9 +88,9 @@ export default function MyMoverProfile() {
             <Image
               src={imageUrl}
               width={80}
-              height={85}
+              height={80}
               alt={`${nickname} 기사님 프로필`}
-              className="h-16 w-15 rounded-xl object-cover md:h-[85px] md:w-20"
+              className="size-16 shrink-0 rounded-xl object-cover md:size-20"
             />
             <div className="flex flex-col gap-0.5 pb-0.5 md:gap-2.5">
               <div className="flex items-center gap-0.5">

@@ -18,7 +18,7 @@ export function useConfirmQuote() {
     mutationFn: (quoteId: string) => confirmQuote(quoteId),
     onSuccess: (_data, quoteId) => {
       toast.success(TOAST_MESSAGES.estimate.confirmSuccess)
-      // 확정한 요청의 견적은 대기 중인 견적에서 빠지고 받았던 견적으로 옮겨 간다.
+      // 확정한 견적은 이사일 전까지 대기 중인 견적에, 이사일이 지나면 받았던 견적에 보인다.
       void refreshMoveRequests()
       void queryClient.invalidateQueries({
         queryKey: queryKeys.quotes.detail(quoteId),

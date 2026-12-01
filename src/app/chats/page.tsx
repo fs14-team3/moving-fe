@@ -6,7 +6,15 @@ import { useChatRooms } from '@/features/chat/hooks/useChatRooms'
 
 export default function ChatsPage() {
   const { user } = useCurrentUser()
-  const { data: rooms, isPending, isError } = useChatRooms()
+  const {
+    rooms,
+    isPending,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useChatRooms()
 
   return (
     <main className="min-h-page px-4 py-8 md:px-8 md:py-10">
@@ -30,7 +38,13 @@ export default function ChatsPage() {
               채팅 목록을 불러오지 못했습니다.
             </div>
           ) : user ? (
-            <ChatRoomList rooms={rooms?.items ?? []} />
+            <ChatRoomList
+              rooms={rooms}
+              hasNextPage={!!hasNextPage}
+              isFetchingNextPage={isFetchingNextPage}
+              isFetchNextPageError={isFetchNextPageError}
+              fetchNextPage={fetchNextPage}
+            />
           ) : null}
         </div>
       </div>

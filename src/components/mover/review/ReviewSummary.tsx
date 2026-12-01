@@ -6,7 +6,7 @@ import { REVIEW_ASPECT_OPTIONS } from '@/constants/review'
 import { useMoverReviewSummary } from '@/features/movers/hooks/useMoverReviewSummary'
 import { getOptionLabel } from '@/lib/options'
 import { Info, LoaderCircle, Sparkles } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 
 type ReviewSummaryProps = {
   moverId: string
@@ -97,31 +97,28 @@ export default function ReviewSummary({ moverId }: ReviewSummaryProps) {
       <div className="h-px bg-line-100" />
 
       {/* 모바일 버전 */}
-      <div className="mx-auto flex w-full max-w-56 flex-col gap-2 text-sm leading-6 md:hidden">
-        <div className="flex justify-end gap-4 text-gray-500">
-          <span className="w-12 text-right">긍정</span>
-          <span className="w-12 text-right">부정</span>
-        </div>
+      <div className="mx-auto grid w-full max-w-64 grid-cols-[1fr_auto_auto] items-baseline gap-x-6 gap-y-2 text-sm leading-6 md:hidden">
+        <span />
+        <span className="text-center text-gray-500">좋았어요</span>
+        <span className="text-center text-gray-500">아쉬웠어요</span>
 
         {aspects.map((aspect) => (
-          <div key={aspect.key} className="flex items-baseline">
+          <Fragment key={aspect.key}>
             <span className="font-normal text-gray-500">
               {getOptionLabel(REVIEW_ASPECT_OPTIONS, aspect.key)}
             </span>
-            <span className="ml-auto flex gap-4">
-              <span className="w-12 text-right font-semibold">
-                <span className="tabular-nums">{aspect.positiveCount}</span>건
-              </span>
-              <span className="w-12 text-right font-semibold">
-                <span className="tabular-nums">{aspect.negativeCount}</span>건
-              </span>
+            <span className="text-center font-semibold">
+              <span className="tabular-nums">{aspect.positiveCount}</span>건
             </span>
-          </div>
+            <span className="text-center font-semibold">
+              <span className="tabular-nums">{aspect.negativeCount}</span>건
+            </span>
+          </Fragment>
         ))}
       </div>
 
       {/* 데스크탑·태블릿 버전 */}
-      <div className="hidden text-center text-sm leading-6 md:mx-auto md:grid md:w-full md:max-w-md md:grid-cols-[max-content_repeat(5,minmax(0,1fr))] md:gap-x-4 md:gap-y-2">
+      <div className="hidden text-center text-sm leading-6 md:mx-auto md:grid md:w-full md:max-w-md md:grid-cols-[max-content_repeat(5,minmax(0,1fr))] md:gap-x-6 md:gap-y-2">
         <span />
         {aspects.map((aspect) => (
           <span key={aspect.key} className="font-normal text-gray-500">
@@ -129,14 +126,14 @@ export default function ReviewSummary({ moverId }: ReviewSummaryProps) {
           </span>
         ))}
 
-        <span className="pr-7 text-left font-normal text-gray-500">긍정</span>
+        <span className="text-left font-normal text-gray-500">좋았어요</span>
         {aspects.map((aspect) => (
           <span key={`${aspect.key}-positive`} className="font-semibold">
             <span className="tabular-nums">{aspect.positiveCount}</span>건
           </span>
         ))}
 
-        <span className="pr-7 text-left font-normal text-gray-500">부정</span>
+        <span className="text-left font-normal text-gray-500">아쉬웠어요</span>
         {aspects.map((aspect) => (
           <span key={`${aspect.key}-negative`} className="font-semibold">
             <span className="tabular-nums">{aspect.negativeCount}</span>건
@@ -155,14 +152,19 @@ export default function ReviewSummary({ moverId }: ReviewSummaryProps) {
           정리해요. 칭찬과 아쉬움이 모두 반복되면 함께 담아요.
         </p>
         <h3 className="mt-6 text-base font-semibold">
-          긍정·부정은 어떻게 세나요?
+          항목별 건수는 어떻게 세나요?
         </h3>
         <p className="mt-2 text-sm text-black-200 md:text-base">
-          리뷰 본문을 보고 항목별로 판단해요. 예를 들어 “포장은 꼼꼼했지만 추가
-          비용은 아쉬웠어요”는 짐 취급 긍정 1건, 가격 부정 1건으로 세어요.
-          평가가 분명하지 않은 항목은 긍정·부정 건수에서 제외해요.
+          리뷰 본문을 보고 항목마다 좋았는지, 아쉬웠는지를 판단해요. 예를 들어
+          “포장은 꼼꼼했지만 추가 비용은 아쉬웠어요”라는 리뷰는 짐 취급은
+          좋았어요 1건, 가격은 아쉬웠어요 1건으로 세어요.
         </p>
-        <p className="mt-6 text-sm text-black-200 md:text-base">
+        <p className="mt-2 text-sm text-black-200 md:text-base">
+          한 리뷰에 여러 항목이 들어갈 수 있어서, 건수를 모두 더하면 전체 리뷰
+          수와 다를 수 있어요. 좋았는지 아쉬웠는지 분명하지 않은 내용은 세지
+          않아요.
+        </p>
+        <p className="mt-6 text-xs text-gray-500 md:text-sm">
           AI가 리뷰의 맥락을 다르게 해석할 수 있어요. 자세한 이용 경험은 아래
           리뷰에서 확인해주세요.
         </p>

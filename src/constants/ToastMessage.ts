@@ -16,6 +16,10 @@ export const TOAST_MESSAGES = {
     notFound: '견적 정보를 찾을 수 없습니다.',
   },
 
+  chat: {
+    sendFailed: '메시지 전송에 실패했습니다. 다시 시도해 주세요.',
+  },
+
   notification: {
     readAllFailed: '알림을 읽음 처리하지 못했습니다. 다시 시도해 주세요.',
   },

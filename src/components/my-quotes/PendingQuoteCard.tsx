@@ -15,7 +15,7 @@ type PendingQuoteCardProps = {
 
 // 카드 너비를 꽉 채우고, 태블릿 이상은 두 버튼을 한 줄에 나눠 둔다.
 const BUTTON =
-  'h-12 w-full flex-1 rounded-xl text-sm md:text-base lg:h-14 lg:w-full lg:text-base'
+  'h-12 w-full rounded-xl text-sm md:flex-1 md:text-base lg:h-14 lg:text-base'
 
 // 일반 유저가 받은 대기 중인 견적 카드
 export default function PendingQuoteCard({

@@ -161,7 +161,7 @@ export default function QuoteDetail() {
               width={64}
               height={64}
               alt={`${nickname} 기사님 프로필`}
-              className="absolute top-20 left-4 rounded-xl md:top-20 md:left-18 md:size-25 lg:top-[97px] lg:size-[134px]"
+              className="absolute top-20 left-4 size-16 rounded-xl object-cover md:top-20 md:left-18 md:size-25 lg:top-[97px] lg:size-[134px]"
             />
           </div>
         </QuoteDetailHeader>

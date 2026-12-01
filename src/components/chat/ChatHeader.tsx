@@ -4,6 +4,8 @@ import { ArrowLeft } from 'lucide-react'
 import Badge from '@/components/common/Badge'
 import type { ChatRoom } from '@/features/chat/types'
 import { formatMoveDate } from '@/features/chat/lib/messageFormat'
+import { SERVICE_TYPE_OPTIONS } from '@/constants/services'
+import { getOptionLabel } from '@/lib/options'
 
 type ChatHeaderProps = {
   room: ChatRoom
@@ -12,6 +14,10 @@ type ChatHeaderProps = {
 export default function ChatHeader({ room }: ChatHeaderProps) {
   const opponent = room.otherParticipant
   const moveRequest = room.quote.moveRequest
+  const moveTypeLabel = getOptionLabel(
+    SERVICE_TYPE_OPTIONS,
+    moveRequest.moveType,
+  )
 
   return (
     <header className="flex items-center gap-3 border-b border-line-100 px-4 py-4 md:px-6">
@@ -43,7 +49,7 @@ export default function ChatHeader({ room }: ChatHeaderProps) {
         </h1>
 
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          <Badge>{moveRequest.moveType}</Badge>
+          <Badge>{moveTypeLabel}</Badge>
           <span className="text-xs text-gray-500">
             이사 예정일 · {formatMoveDate(moveRequest.moveDate)}
           </span>

@@ -28,12 +28,44 @@ export default function ChatDetailPage() {
 
   const { user, isPending: isUserPending } = useCurrentUser()
   const {
-    data: rooms,
+    rooms,
     isPending: isRoomsPending,
     isError: isRoomsError,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
   } = useChatRooms()
 
-  const room = rooms?.items.find((item) => item.id === chatRoomId)
+  const room = rooms.find((item) => item.id === chatRoomId)
+
+  useEffect(() => {
+    if (
+      !user ||
+      isUserPending ||
+      isRoomsPending ||
+      isRoomsError ||
+      room ||
+      !hasNextPage ||
+      isFetchingNextPage ||
+      isFetchNextPageError
+    ) {
+      return
+    }
+
+    void fetchNextPage()
+  }, [
+    user,
+    isUserPending,
+    isRoomsPending,
+    isRoomsError,
+    room,
+    rooms.length,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  ])
 
   const {
     data: messageResponse,
@@ -154,10 +186,31 @@ export default function ChatDetailPage() {
     },
   })
 
-  if (isUserPending || isRoomsPending) {
+  if (
+    isUserPending ||
+    isRoomsPending ||
+    (!room && (hasNextPage || isFetchingNextPage) && !isFetchNextPageError)
+  ) {
     return (
       <main className="flex min-h-page items-center justify-center text-sm text-gray-500">
         채팅방을 불러오는 중입니다.
+      </main>
+    )
+  }
+
+  if (!room && isFetchNextPageError) {
+    return (
+      <main className="flex min-h-page flex-col items-center justify-center px-4 text-center">
+        <p className="font-semibold text-red-500">
+          채팅방을 찾기 위한 목록을 불러오지 못했습니다.
+        </p>
+        <button
+          type="button"
+          onClick={() => void fetchNextPage()}
+          className="mt-4 text-sm font-semibold text-primary-400 hover:underline"
+        >
+          다시 시도
+        </button>
       </main>
     )
   }

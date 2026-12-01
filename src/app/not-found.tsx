@@ -28,9 +28,7 @@ export default function NotFound() {
         페이지를 찾을 수 없어요
       </h1>
       <p className="mt-2 text-sm leading-6 text-gray-500 md:text-base">
-        주소가 잘못되었거나 이사 간 페이지예요.
-        <br />
-        아래 버튼으로 다시 시작해 보세요.
+        주소가 잘못되었거나 삭제된 페이지예요.
       </p>
 
       <div className="mt-8 flex w-full max-w-82 flex-col gap-2 md:mt-10 md:max-w-none md:flex-row md:justify-center md:gap-3">

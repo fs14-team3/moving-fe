@@ -1,10 +1,15 @@
-import Link from 'next/link'
 import { getLoginPath } from '@/features/auth/lib/paths'
+import type { Metadata } from 'next'
+import Link from 'next/link'
 
 type ChatLoginPageProps = {
   searchParams: Promise<{
     redirect?: string | string[]
   }>
+}
+
+export const metadata: Metadata = {
+  title: '채팅 로그인 | 무빙',
 }
 
 export default async function ChatLoginPage({

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Modal from '@/components/common/modal/Modal'
@@ -14,6 +14,11 @@ type ChatMessageListProps = {
   messages: ChatMessage[]
   currentUserId: string
   isReadOnly?: boolean
+  otherParticipantName: string
+  hasPreviousPage?: boolean
+  isFetchingPreviousPage?: boolean
+  isPreviousMessagesError?: boolean
+  fetchPreviousPage?: () => Promise<unknown>
 }
 
 type ImageViewerState = {
@@ -25,13 +30,98 @@ export default function ChatMessageList({
   messages,
   currentUserId,
   isReadOnly = false,
+  otherParticipantName,
+  hasPreviousPage = false,
+  isFetchingPreviousPage = false,
+  isPreviousMessagesError = false,
+  fetchPreviousPage,
 }: ChatMessageListProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const shouldAutoScrollRef = useRef(true)
+  const previousMessageCountRef = useRef(messages.length)
+  const pendingScrollRef = useRef<{
+    scrollHeight: number
+    scrollTop: number
+    messageCount: number
+  } | null>(null)
+
   const [imageViewer, setImageViewer] = useState<ImageViewerState | null>(null)
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+  useLayoutEffect(() => {
+    const container = containerRef.current
+
+    if (!container) return
+
+    const pendingScroll = pendingScrollRef.current
+
+    if (pendingScroll && messages.length > pendingScroll.messageCount) {
+      const heightDifference =
+        container.scrollHeight - pendingScroll.scrollHeight
+
+      container.scrollTop = pendingScroll.scrollTop + heightDifference
+
+      pendingScrollRef.current = null
+    } else if (!pendingScroll && shouldAutoScrollRef.current) {
+      container.scrollTop = container.scrollHeight
+    }
+
+    previousMessageCountRef.current = messages.length
+  }, [messages.length])
+
+  function loadPreviousMessages() {
+    const container = containerRef.current
+
+    if (
+      !container ||
+      !hasPreviousPage ||
+      isFetchingPreviousPage ||
+      !fetchPreviousPage
+    ) {
+      return
+    }
+
+    pendingScrollRef.current = {
+      scrollHeight: container.scrollHeight,
+      scrollTop: container.scrollTop,
+      messageCount: messages.length,
+    }
+
+    void fetchPreviousPage()
+      .then((result) => {
+        if (
+          result &&
+          typeof result === 'object' &&
+          'isError' in result &&
+          result.isError
+        ) {
+          pendingScrollRef.current = null
+        }
+      })
+      .catch(() => {
+        pendingScrollRef.current = null
+      })
+  }
+
+  function handleScroll() {
+    const container = containerRef.current
+
+    if (!container) return
+
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight
+
+    shouldAutoScrollRef.current = distanceFromBottom < 100
+
+    if (
+      container.scrollTop < 80 &&
+      hasPreviousPage &&
+      !isFetchingPreviousPage &&
+      !isPreviousMessagesError
+    ) {
+      loadPreviousMessages()
+    }
+  }
 
   if (messages.length === 0) {
     return (
@@ -65,7 +155,32 @@ export default function ChatMessageList({
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-6 md:px-6">
+      <div
+        ref={containerRef}
+        onScroll={handleScroll}
+        className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-6 md:px-6"
+      >
+        {hasPreviousPage && (
+          <div className="flex justify-center py-2">
+            {isFetchingPreviousPage ? (
+              <span className="text-xs text-gray-500">
+                이전 메시지를 불러오는 중...
+              </span>
+            ) : isPreviousMessagesError ? (
+              <button
+                type="button"
+                onClick={loadPreviousMessages}
+                className="text-xs font-medium text-primary-400 hover:underline"
+              >
+                이전 메시지 불러오기 재시도
+              </button>
+            ) : (
+              <span className="text-xs text-gray-400">
+                위로 스크롤하면 이전 메시지를 불러옵니다.
+              </span>
+            )}
+          </div>
+        )}
         {sortedMessages.map((message, index) => {
           const isMine = message.senderId === currentUserId
           const previousMessage = sortedMessages[index - 1]
@@ -101,7 +216,7 @@ export default function ChatMessageList({
                   >
                     {!isMine && (
                       <p className="mb-1 text-xs font-semibold text-black-300">
-                        {message.senderName ?? '상대방'}
+                        {otherParticipantName}
                       </p>
                     )}
 

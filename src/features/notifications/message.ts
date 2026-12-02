@@ -1,6 +1,6 @@
+import { SERVICE_TYPE_OPTIONS, type ServiceType } from '@/constants/services'
 import type { Role } from '@/features/auth/types'
 import type { Notification } from '@/features/notifications/api'
-import { SERVICE_TYPE_OPTIONS, type ServiceType } from '@/constants/services'
 import { getOptionLabel } from '@/lib/options'
 
 // 알림 문구 조각. highlight는 시안에서 주황색으로 강조하는 부분이다.
@@ -106,6 +106,14 @@ export function toMessageParts(
         { text: `${customerName} 고객님이 ` },
         { text: `${itemName} 파손`, highlight: true },
         { text: '을 접수했어요' },
+      ]
+    }
+    case 'DESIGNATED_REQUEST_REJECTED': {
+      if (!moverNickname || !moveType) return null
+      return [
+        { text: `${moverNickname} 기사님이 ` },
+        { text: `${moveTypeLabel} 지정 견적 요청`, highlight: true },
+        { text: '을 반려했어요' },
       ]
     }
     default:

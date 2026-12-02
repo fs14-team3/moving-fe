@@ -113,15 +113,18 @@ export default function MoverCard({
           </p>
         </div>
 
-        <div className="col-start-2 row-start-2 grid grid-cols-2 gap-y-1 md:col-start-2 md:row-start-2">
-          <div className="col-start-1 row-start-1 flex items-center gap-1">
+        <div className="col-start-2 row-start-2 grid grid-cols-[minmax(0,1fr)_auto] gap-y-1 md:col-start-2 md:row-start-2">
+          <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-1">
             <Image
               src="/assets/icons/mover_badge.png"
               width={24}
               height={24}
               alt=""
+              className="shrink-0"
             />
-            <p className="text-sm leading-6 font-semibold">{nickname} 기사님</p>
+            <p className="truncate text-sm leading-6 font-semibold">
+              {nickname} 기사님
+            </p>
           </div>
           <div className="col-span-2 row-start-2 flex items-center gap-2 md:col-span-1 md:col-start-1">
             <div className="flex items-center gap-[2px]">

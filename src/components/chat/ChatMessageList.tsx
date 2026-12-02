@@ -232,6 +232,7 @@ export default function ChatMessageList({
                           <button
                             key={image.id}
                             type="button"
+                            aria-label={`첨부 이미지 ${imageIndex + 1} 크게 보기`}
                             onClick={() =>
                               setImageViewer({
                                 images: message.images,

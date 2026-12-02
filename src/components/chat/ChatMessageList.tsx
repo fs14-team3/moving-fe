@@ -208,7 +208,7 @@ export default function ChatMessageList({
                   }`}
                 >
                   <div
-                    className={`min-w-0 rounded-2xl px-4 py-3 ${
+                    className={`max-w-full min-w-0 rounded-2xl px-4 py-3 ${
                       isMine
                         ? 'rounded-br-sm bg-primary-400 text-white'
                         : 'rounded-bl-sm bg-background-200 text-black-400'
@@ -227,19 +227,18 @@ export default function ChatMessageList({
                     )}
 
                     {message.images.length > 0 && (
-                      <div className="mt-2 grid max-w-64 grid-cols-2 gap-2">
+                      <div className="mt-2 grid w-64 max-w-full grid-cols-2 gap-2">
                         {message.images.map((image, imageIndex) => (
                           <button
                             key={image.id}
                             type="button"
-                            aria-label={`첨부 이미지 ${imageIndex + 1} 크게 보기`}
                             onClick={() =>
                               setImageViewer({
                                 images: message.images,
                                 index: imageIndex,
                               })
                             }
-                            className="relative aspect-square overflow-hidden rounded-lg"
+                            className="relative aspect-square w-full overflow-hidden rounded-lg"
                           >
                             <Image
                               src={image.url}

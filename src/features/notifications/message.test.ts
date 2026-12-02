@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest'
 import type { Notification } from '@/features/notifications/api'
 import {
   toAreaLabel,
   toMessageParts,
   toNewRequestSummaryParts,
 } from '@/features/notifications/message'
+import { describe, expect, it } from 'vitest'
 
 function createNotification(
   type: Notification['type'],
@@ -55,6 +55,21 @@ describe('toMessageParts', () => {
     expect(toText(parts)).toBe(
       '김가나 고객님의 가정이사 지정 견적 요청이 도착했어요',
     )
+  })
+
+  it('지정 견적 반려 알림은 기사님 별명과 이사 종류로 만든다', () => {
+    const parts = toMessageParts(
+      createNotification('DESIGNATED_REQUEST_REJECTED', {
+        moverNickname: '김코드',
+        moveType: 'HOME',
+      }),
+      'CUSTOMER',
+    )
+
+    expect(toText(parts)).toBe(
+      '김코드 기사님이 가정이사 지정 견적 요청을 반려했어요',
+    )
+    expect(toHighlight(parts)).toBe('가정이사 지정 견적 요청')
   })
 
   it('견적 확정 알림은 받는 사람 기준으로 상대방 이름을 쓴다', () => {

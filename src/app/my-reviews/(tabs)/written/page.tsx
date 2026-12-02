@@ -12,10 +12,10 @@ function NoMyReviews() {
     <div className="flex flex-col items-center gap-6 py-20 lg:py-32">
       <Image
         src="/assets/images/empty-without-text.png"
-        width={240}
-        height={240}
+        width={960}
+        height={784}
         alt=""
-        className="size-45 md:size-60"
+        className="h-auto w-45 md:w-60"
       />
       <p className="text-base text-gray-400 lg:text-lg">
         아직 등록된 리뷰가 없어요!

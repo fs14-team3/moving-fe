@@ -3,6 +3,8 @@ import Link from 'next/link'
 import Badge from '@/components/common/Badge'
 import type { ChatRoom } from '@/features/chat/types'
 import { formatChatTime } from '@/features/chat/lib/format'
+import { SERVICE_TYPE_OPTIONS } from '@/constants/services'
+import { getOptionLabel } from '@/lib/options'
 
 type ChatRoomItemProps = {
   room: ChatRoom
@@ -10,6 +12,10 @@ type ChatRoomItemProps = {
 
 export default function ChatRoomItem({ room }: ChatRoomItemProps) {
   const opponent = room.otherParticipant
+  const moveTypeLabel = getOptionLabel(
+    SERVICE_TYPE_OPTIONS,
+    room.quote.moveRequest.moveType,
+  )
 
   return (
     <Link
@@ -46,7 +52,7 @@ export default function ChatRoomItem({ room }: ChatRoomItemProps) {
         </p>
 
         <div className="flex items-center justify-between gap-2">
-          <Badge>{room.quote.moveRequest.moveType}</Badge>
+          <Badge>{moveTypeLabel}</Badge>
 
           {room.unreadCount > 0 && (
             <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-400 text-xs font-semibold text-white">

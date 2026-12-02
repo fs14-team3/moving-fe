@@ -1197,7 +1197,7 @@ export interface components {
      */
     ReceivedRequestSort: 'MOVE_DATE_ASC' | 'CREATED_DESC'
     /**
-     * @description 주요 오류 코드 초안. 세부 오류 분류와 메시지는 구현 시 결정합니다.
+     * @description 오류 응답의 코드. 각 API가 반환하는 코드는 해당 응답의 설명에 있습니다.
      * @enum {string}
      */
     ErrorCode:

@@ -46,15 +46,18 @@ export default function FavoriteMoverCard({ mover }: FavoriteMoverCardProps) {
           alt=""
           className="size-[50px] shrink-0 rounded-xl object-cover"
         />
-        <div className="flex flex-col justify-between">
+        <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div className="flex items-center gap-1">
             <Image
               src="/assets/icons/mover_badge.png"
               width={20}
               height={20}
               alt=""
+              className="shrink-0"
             />
-            <p className="text-sm leading-6 font-semibold">{nickname} 기사님</p>
+            <p className="truncate text-sm leading-6 font-semibold">
+              {nickname} 기사님
+            </p>
             <button
               type="button"
               aria-label="찜 해제"

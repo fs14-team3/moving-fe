@@ -109,7 +109,7 @@ export function toMessageParts(
       ]
     }
     case 'DESIGNATED_REQUEST_REJECTED': {
-      if (!moverNickname || !moveType) return null
+      if (!moverNickname || !moveTypeLabel) return null
       return [
         { text: `${moverNickname} 기사님이 ` },
         { text: `${moveTypeLabel} 지정 견적 요청`, highlight: true },

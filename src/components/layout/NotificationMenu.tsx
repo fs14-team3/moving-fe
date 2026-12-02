@@ -5,23 +5,23 @@ import type {
   Notification,
   NotificationType,
 } from '@/features/notifications/api'
-import { getNotificationHref } from '@/features/notifications/link'
-import {
-  toMessageParts,
-  toNewRequestSummaryParts,
-  type MessagePart,
-} from '@/features/notifications/message'
 import { useNewRequestSummary } from '@/features/notifications/hooks/useNewRequestSummary'
 import { useNotifications } from '@/features/notifications/hooks/useNotifications'
 import { useReadAllNotifications } from '@/features/notifications/hooks/useReadAllNotifications'
 import { useReadNewRequests } from '@/features/notifications/hooks/useReadNewRequests'
 import { useReadNotifications } from '@/features/notifications/hooks/useReadNotifications'
 import { useUnreadNotificationCount } from '@/features/notifications/hooks/useUnreadNotificationCount'
+import { getNotificationHref } from '@/features/notifications/link'
+import {
+  toMessageParts,
+  toNewRequestSummaryParts,
+  type MessagePart,
+} from '@/features/notifications/message'
 import { receivedRequestKeys } from '@/features/received-requests/queryKeys'
 import { useDismiss } from '@/hooks/useDismiss'
 import { cn } from '@/lib/cn'
-import { queryKeys } from '@/lib/queryKeys'
 import { formatTimeAgo } from '@/lib/formatTimeAgo'
+import { queryKeys } from '@/lib/queryKeys'
 import { useQueryClient } from '@tanstack/react-query'
 import { LoaderCircle } from 'lucide-react'
 import Image from 'next/image'
@@ -43,6 +43,7 @@ const DEFAULT_MESSAGE: Record<NotificationType, string> = {
   MOVE_DAY: '내일은 이사 예정일이에요',
   NEW_DESIGNATED_REQUEST: '새로운 지정 견적 요청이 도착했어요',
   DAMAGE_REPORTED: '파손 접수가 도착했어요',
+  DESIGNATED_REQUEST_REJECTED: '지정 견적 요청이 반려되었어요',
 }
 
 const ITEM = 'flex gap-2 px-4 py-4 md:px-6'

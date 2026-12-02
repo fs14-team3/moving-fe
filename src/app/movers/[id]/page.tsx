@@ -9,7 +9,6 @@ import ReviewSummary from '@/components/mover/review/ReviewSummary'
 import ServiceTypeChip from '@/components/mover/ServiceTypeChip'
 import KakaoScript from '@/components/share/KakaoScript'
 import { SERVICE_TYPE_OPTIONS } from '@/constants/services'
-import { getOptionLabel } from '@/lib/options'
 import { TOAST_MESSAGES } from '@/constants/ToastMessage'
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser'
 import { useAddFavorite } from '@/features/favorites/hooks/useAddFavorite'
@@ -22,7 +21,9 @@ import {
   shareToFacebook,
   shareToKakao,
 } from '@/features/share/utils'
+import { useBottomBarHeight } from '@/hooks/useBottomBarHeight'
 import { isApiError } from '@/lib/api-error'
+import { getOptionLabel } from '@/lib/options'
 import { Heart, LoaderCircle, Star } from 'lucide-react'
 import Image from 'next/image'
 import { useParams, useRouter } from 'next/navigation'
@@ -31,6 +32,7 @@ import { toast } from 'sonner'
 
 export default function MoverDetailPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const bottomBarRef = useBottomBarHeight()
 
   // 라우팅 및 API 상태
   const router = useRouter()
@@ -241,9 +243,9 @@ export default function MoverDetailPage() {
             <Image
               src={imageUrl}
               width={60}
-              height={64}
+              height={60}
               alt={`${nickname} 기사님 프로필`}
-              className="absolute top-20 left-9 h-16 w-15 rounded-xl object-cover md:top-20 md:left-18 md:h-[106px] md:w-25 md:rounded-2xl lg:top-[122px] lg:left-18 lg:h-[137px] lg:w-[129px]"
+              className="absolute top-20 left-9 size-15 rounded-xl object-cover md:top-20 md:left-18 md:size-25 md:rounded-2xl lg:top-[122px] lg:left-18 lg:size-[129px]"
             />
           </div>
         </header>
@@ -376,7 +378,10 @@ export default function MoverDetailPage() {
           </article>
 
           <div className="lg:col-start-2 lg:row-start-1">
-            <aside className="fixed inset-x-0 bottom-0 z-50 bg-background-100 px-6 py-7 lg:static lg:flex lg:flex-col lg:gap-4 lg:bg-transparent lg:p-0">
+            <aside
+              ref={bottomBarRef}
+              className="fixed inset-x-0 bottom-0 z-50 bg-gray-50 px-6 py-7 lg:static lg:flex lg:flex-col lg:gap-4 lg:bg-transparent lg:p-0"
+            >
               <p className="hidden text-lg leading-7 font-semibold lg:block">
                 {nickname} 기사님에게 <br />
                 지정 견적을 요청해보세요!

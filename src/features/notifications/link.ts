@@ -17,6 +17,8 @@ export function getNotificationHref(
         : `/my-quotes/${quoteId}`
     case 'DAMAGE_REPORTED':
       return quoteId ? `/mover/quotes/${quoteId}` : null
+    case 'DESIGNATED_REQUEST_REJECTED':
+      return '/my-quotes'
     default:
       return null
   }

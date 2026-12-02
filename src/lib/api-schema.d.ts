@@ -577,6 +577,9 @@ export interface paths {
      *     지역에 관계없이 받은 요청을 반려합니다(§8.3).
      *     반려 사유는 선택 입력이며, 생략하거나 빈 문자열로 전달하면 사유 없이 반려합니다.
      *     이미 반려한 요청은 최초 반려 기록과 사유를 유지합니다.
+     *     지정 견적을 처음 반려하면 고객에게 `DESIGNATED_REQUEST_REJECTED` 알림이 생성됩니다.
+     *     `payload`에는 `moverNickname`과 `moveType`이 담기며, 일반 반려와 재반려에는 생성되지 않습니다.
+     *     확정되거나 이사일이 지난 요청은 `REQUEST_NOT_PENDING`, 이미 견적을 보낸 요청은 `MOVER_ALREADY_RESPONDED`로 거절합니다.
      */
     post: operations['rejectMoveRequest']
     delete?: never
@@ -1061,6 +1064,30 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/chats/{chatRoomId}/images/uploads': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * 채팅 이미지 업로드 URL 발급
+     * @description 채팅방 참여자에게 S3 Presigned POST 업로드 정보를 발급합니다.
+     *     이미지 업로드는 JPEG, PNG, WEBP 형식만 지원하며 최대 5MB까지 가능합니다.
+     *     한 번에 1~5개의 업로드 정보를 요청할 수 있습니다.
+     *     발급된 업로드 URL은 10분 동안 유효합니다.
+     *     견적이 NOT_SELECTED 상태인 채팅방에는 발급할 수 없습니다.
+     */
+    post: operations['createChatImageUploads']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/chats': {
     parameters: {
       query?: never
@@ -1158,6 +1185,7 @@ export interface components {
       | 'QUOTE_CONFIRMED'
       | 'MOVE_DAY'
       | 'DAMAGE_REPORTED'
+      | 'DESIGNATED_REQUEST_REJECTED'
     /**
      * @description 리뷰 많은 순 / 평점 높은 순 / 경력 많은 순 / 확정 많은 순. 값이 같으면 기사님 id 순서이며, 경력순에서는 경력을 입력하지 않은 기사님이 마지막에 옵니다.
      * @enum {string}
@@ -1193,11 +1221,17 @@ export interface components {
       | 'QUOTE_LIMIT_REACHED'
       | 'PROOF_PHOTO_LIMIT_REACHED'
       | 'PROOF_PHOTO_NOT_UPLOADED'
+      | 'PROOF_PHOTO_DELETED'
+      | 'PROOF_PHOTO_REVIEWED'
+      | 'CHAT_IMAGE_INVALID'
+      | 'CHAT_IMAGE_NOT_UPLOADED'
+      | 'REVIEW_ALREADY_EXISTS'
       | 'MOVE_PROGRESS_NOT_ALLOWED'
       | 'MOVE_PROGRESS_OUT_OF_ORDER'
       | 'DAMAGE_REPORT_NOT_ALLOWED'
       | 'DAMAGE_REPORT_CONFLICT'
       | 'DAMAGE_PHOTO_NOT_UPLOADED'
+      | 'ADDRESS_NOT_FOUND'
       | 'RATE_LIMITED'
       | 'INTERNAL_ERROR'
       | 'SERVICE_UNAVAILABLE'
@@ -1997,13 +2031,66 @@ export interface components {
       createdAt: string
       /** @description 메시지 작성자 이름 */
       senderName: string | null
+      /** @description 메시지에 첨부된 이미지 목록 */
+      images: components['schemas']['ChatMessageImage'][]
+    }
+    ChatMessageImage: {
+      /** Format: uuid */
+      id: string
+      /**
+       * Format: uri
+       * @description CloudFront 서명 URL
+       */
+      url: string
+      /** @enum {string} */
+      contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+      /** Format: date-time */
+      createdAt: string
     }
     ChatMessageListResponse: components['schemas']['CursorMeta'] & {
       items: components['schemas']['ChatMessage'][]
     }
-    SendChatMessageRequest: {
-      /** @description 공백만 입력한 메시지는 허용하지 않습니다. */
-      content: string
+    /**
+     * @description 텍스트 또는 이미지를 포함한 메시지를 전송합니다.
+     *     content와 imageUploadIds 중 하나 이상은 유효한 값을 포함해야 합니다.
+     *     이미지 업로드 URL 발급 후 S3 업로드를 완료한 uploadId를 전달해야 합니다.
+     *     공백만 포함된 content는 이미지가 없는 경우 허용되지 않습니다.
+     */
+    SendChatMessageRequest:
+      | {
+          /** @description 메시지 내용. 생략할 수 있으며 이미지 전용 메시지는 빈 문자열을 허용합니다. */
+          content?: string
+          /**
+           * @description 발급받은 이미지 업로드 ID 목록
+           * @default []
+           */
+          imageUploadIds: string[]
+        }
+      | {
+          content: string
+        }
+      | {
+          imageUploadIds: string[]
+        }
+    CreateChatImageUploadsRequest: {
+      count: number
+      /** @enum {string} */
+      contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+    }
+    ChatImageUploadsResponse: {
+      items: {
+        /** Format: uuid */
+        uploadId: string
+        /** Format: uri */
+        url: string
+        fields: {
+          [key: string]: string
+        }
+        /** @enum {string} */
+        contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+        /** @example 5242880 */
+        maxSize: number
+      }[]
     }
     ChatReadResponse: {
       /** @enum {boolean} */
@@ -3200,7 +3287,7 @@ export interface operations {
         }
       }
       404: components['responses']['NotFound']
-      /** @description `QUOTE_LIMIT_REACHED` 또는 `REQUEST_NOT_PENDING` */
+      /** @description `QUOTE_LIMIT_REACHED`, `REQUEST_NOT_PENDING` 또는 `MOVER_ALREADY_RESPONDED`(이미 견적을 보냈거나 반려한 요청) */
       409: {
         headers: {
           [name: string]: unknown
@@ -3280,6 +3367,15 @@ export interface operations {
       401: components['responses']['Unauthorized']
       403: components['responses']['Forbidden']
       404: components['responses']['NotFound']
+      /** @description `REQUEST_NOT_PENDING` 또는 `MOVER_ALREADY_RESPONDED` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
     }
   }
   listReceivedRequests: {
@@ -3311,6 +3407,7 @@ export interface operations {
           'application/json': components['schemas']['ReceivedRequestListResponse']
         }
       }
+      400: components['responses']['ValidationError']
       401: components['responses']['Unauthorized']
       403: components['responses']['Forbidden']
     }
@@ -3924,6 +4021,15 @@ export interface operations {
         }
       }
       404: components['responses']['NotFound']
+      /** @description `REVIEW_ALREADY_EXISTS`. 이미 이 견적에 리뷰를 작성했습니다. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
     }
   }
   listMyReviews: {
@@ -4195,9 +4301,63 @@ export interface operations {
           'application/json': components['schemas']['ChatMessage']
         }
       }
-      400: components['responses']['ValidationError']
+      /** @description `VALIDATION_ERROR` (잘못된 요청 값) 또는 `CHAT_IMAGE_INVALID` (유효하지 않은 이미지) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
       401: components['responses']['Unauthorized']
       /** @description 채팅방 참여자가 아니거나 메시지 전송이 제한된 견적 상태인 경우 */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description `CHAT_IMAGE_NOT_UPLOADED`. 업로드된 채팅 이미지를 찾을 수 없습니다. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  createChatImageUploads: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        chatRoomId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateChatImageUploadsRequest']
+      }
+    }
+    responses: {
+      /** @description 이미지 업로드 정보 발급 완료 */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChatImageUploadsResponse']
+        }
+      }
+      400: components['responses']['ValidationError']
+      401: components['responses']['Unauthorized']
+      /** @description 채팅방 참여자가 아니거나 이미지 업로드가 제한된 경우 */
       403: {
         headers: {
           [name: string]: unknown

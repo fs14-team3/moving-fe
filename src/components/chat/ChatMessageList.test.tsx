@@ -130,6 +130,36 @@ describe('ChatMessageList', () => {
       screen.queryByRole('button', { name: '이전 이미지' }),
     ).not.toBeInTheDocument()
   })
+  it('일반 채팅방에 대화가 없으면 첫 메시지 안내를 표시한다', () => {
+    render(
+      <ChatMessageList
+        messages={[]}
+        currentUserId="user-1"
+        otherParticipantName="Mover Nickname"
+      />,
+    )
+
+    expect(
+      screen.getByText('아직 대화가 없습니다. 첫 메시지를 보내 보세요.'),
+    ).toBeInTheDocument()
+  })
+
+  it('읽기 전용 채팅방에 대화가 없으면 중립 안내를 표시한다', () => {
+    render(
+      <ChatMessageList
+        messages={[]}
+        currentUserId="user-1"
+        otherParticipantName="Mover Nickname"
+        isReadOnly
+      />,
+    )
+
+    expect(screen.getByText('주고받은 대화가 없습니다.')).toBeInTheDocument()
+
+    expect(
+      screen.queryByText('아직 대화가 없습니다. 첫 메시지를 보내 보세요.'),
+    ).not.toBeInTheDocument()
+  })
 
   it('상대방 메시지에는 메시지 작성자 이름 대신 채팅방 상대방 이름을 표시한다', () => {
     const incomingMessages = [

@@ -311,6 +311,7 @@ export default function ChatDetailPage() {
           <ChatMessageList
             messages={messages}
             currentUserId={user.id}
+            isReadOnly={isReadOnly}
             otherParticipantName={room.otherParticipant.name}
             hasPreviousPage={Boolean(hasPreviousMessages)}
             isFetchingPreviousPage={isFetchingPreviousMessages}

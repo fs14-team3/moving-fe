@@ -13,6 +13,7 @@ import {
 type ChatMessageListProps = {
   messages: ChatMessage[]
   currentUserId: string
+  isReadOnly?: boolean
   otherParticipantName: string
   hasPreviousPage?: boolean
   isFetchingPreviousPage?: boolean
@@ -28,6 +29,7 @@ type ImageViewerState = {
 export default function ChatMessageList({
   messages,
   currentUserId,
+  isReadOnly = false,
   otherParticipantName,
   hasPreviousPage = false,
   isFetchingPreviousPage = false,
@@ -124,7 +126,9 @@ export default function ChatMessageList({
   if (messages.length === 0) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center px-4 text-sm text-gray-500">
-        아직 대화가 없습니다. 첫 메시지를 보내 보세요.
+        {isReadOnly
+          ? '주고받은 대화가 없습니다.'
+          : '아직 대화가 없습니다. 첫 메시지를 보내 보세요.'}
       </div>
     )
   }

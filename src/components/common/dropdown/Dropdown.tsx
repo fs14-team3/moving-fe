@@ -108,7 +108,7 @@ export default function Dropdown({
 
       {isOpen && (
         <ul
-          className={`absolute z-10 shadow-lg ${variantStyles[variant].menu}`}
+          className={`absolute z-30 shadow-lg ${variantStyles[variant].menu}`}
         >
           {options.map((option) => (
             <li key={option.value}>

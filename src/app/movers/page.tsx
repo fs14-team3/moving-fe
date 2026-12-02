@@ -138,9 +138,8 @@ function MoversPageContent() {
               updateFilter('keyword', keyword.trim() || undefined)
             }
           />
-
-          <div className="flex justify-between py-4">
-            <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+            <div className="flex items-center gap-1.5 md:gap-2">
               <RegionDropdown
                 value={region ?? 'all'}
                 onChange={(region) =>
@@ -181,19 +180,23 @@ function MoversPageContent() {
               </button>
             </div>
 
-            {reviewBaseKey ? (
-              <span className="text-sm text-gray-400">키워드 관련도순</span>
-            ) : (
-              <SortDropdown
-                value={sort ?? 'REVIEW_COUNT'}
-                onChange={(sort) =>
-                  updateFilter(
-                    'sort',
-                    sort === 'REVIEW_COUNT' ? undefined : sort,
-                  )
-                }
-              />
-            )}
+            <div className="ml-auto">
+              {reviewBaseKey ? (
+                <span className="text-sm whitespace-nowrap text-gray-400">
+                  키워드 관련도순
+                </span>
+              ) : (
+                <SortDropdown
+                  value={sort ?? 'REVIEW_COUNT'}
+                  onChange={(sort) =>
+                    updateFilter(
+                      'sort',
+                      sort === 'REVIEW_COUNT' ? undefined : sort,
+                    )
+                  }
+                />
+              )}
+            </div>
           </div>
         </section>
 

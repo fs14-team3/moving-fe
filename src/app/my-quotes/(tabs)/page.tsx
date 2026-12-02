@@ -4,6 +4,7 @@ import Button from '@/components/common/button/Button'
 import ConfirmModal from '@/components/common/modal/ConfirmModal'
 import ConfirmQuoteModal from '@/components/common/modal/ConfirmQuoteModal'
 import ActiveRequestSummary from '@/components/my-quotes/ActiveRequestSummary'
+import ConfirmedQuoteCard from '@/components/my-quotes/ConfirmedQuoteCard'
 import {
   Empty,
   LoadError,
@@ -16,6 +17,7 @@ import { useActiveMoveRequest } from '@/features/move-request/hooks/useActiveMov
 import { useDeleteMoveRequest } from '@/features/move-request/hooks/useDeleteMoveRequest'
 import type { MoveRequestResponse } from '@/features/move-request/types'
 import { useConfirmQuote } from '@/features/my-quotes/hooks/useConfirmQuote'
+import { useConfirmedQuote } from '@/features/my-quotes/hooks/useConfirmedQuote'
 import { usePendingQuotes } from '@/features/my-quotes/hooks/usePendingQuotes'
 import { Lightbulb } from 'lucide-react'
 import { useState } from 'react'
@@ -101,6 +103,39 @@ function PendingQuoteList({ request }: { request: MoveRequestResponse }) {
   )
 }
 
+// 견적을 확정한 요청은 이사일 전까지 받았던 견적에 나오지 않아서 여기서 확정 견적을 보여준다.
+function ConfirmedQuote({ request }: { request: MoveRequestResponse }) {
+  const { confirmedQuote, hasData, isPending, isError, refetch } =
+    useConfirmedQuote(request.id)
+
+  if (isPending) return <Loading label="확정한 견적을 불러오고 있습니다." />
+
+  if (isError && !hasData) {
+    return (
+      <LoadError
+        message="확정한 견적을 불러오지 못했습니다."
+        onRetry={() => refetch()}
+      />
+    )
+  }
+
+  if (!confirmedQuote) {
+    return (
+      <Empty>
+        <p className="text-base text-gray-400 lg:text-lg">
+          확정한 견적을 찾지 못했어요
+        </p>
+      </Empty>
+    )
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <ConfirmedQuoteCard quote={confirmedQuote} moveType={request.moveType} />
+    </div>
+  )
+}
+
 export default function PendingQuotesPage() {
   const { activeMoveRequest, isPending, isError, isRefetching, refetch } =
     useActiveMoveRequest()
@@ -172,11 +207,11 @@ export default function PendingQuotesPage() {
         삭제한 요청은 되돌릴 수 없어요.
       </ConfirmModal>
       <PageBody>
-        {/* 견적을 확정한 요청의 견적은 받았던 견적 탭에서 보여준다. */}
+        {/* 견적을 확정한 요청은 이사일이 지나면 받았던 견적 탭으로 옮겨 간다. */}
         {activeMoveRequest.status === 'PENDING' ? (
           <PendingQuoteList request={activeMoveRequest} />
         ) : (
-          <NoQuotes />
+          <ConfirmedQuote request={activeMoveRequest} />
         )}
       </PageBody>
     </>

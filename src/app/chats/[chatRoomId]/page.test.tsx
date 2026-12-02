@@ -1,4 +1,5 @@
 ﻿import { act, render } from '@testing-library/react'
+import type { InfiniteData } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ChatMessageListResponse, ChatRoom } from '@/features/chat/types'
 import type { Me } from '@/features/auth/types'
@@ -75,13 +76,27 @@ const user = { id: 'user-1' } as Me
 
 const room = {
   id: 'room-1',
+  otherParticipant: {
+    id: 'user-2',
+    role: 'MOVER',
+    name: 'Mover Nickname',
+    imageUrl: null,
+  },
   quote: { status: 'CONFIRMED' },
 } as ChatRoom
 
-const messageResponse: ChatMessageListResponse = {
+const messagePage: ChatMessageListResponse = {
   items: [],
   nextCursor: null,
   hasNext: false,
+}
+
+const messageResponse: InfiniteData<
+  ChatMessageListResponse,
+  string | undefined
+> = {
+  pages: [messagePage],
+  pageParams: [undefined],
 }
 
 const incomingMessage: ChatSocketMessage = {
@@ -94,7 +109,8 @@ const incomingMessage: ChatSocketMessage = {
   images: [],
 }
 
-let messageCache: ChatMessageListResponse | undefined
+let messageCache:
+  InfiniteData<ChatMessageListResponse, string | undefined> | undefined
 
 function setVisibilityState(state: DocumentVisibilityState) {
   Object.defineProperty(document, 'visibilityState', {
@@ -131,8 +147,11 @@ describe('ChatDetailPage 읽음 처리', () => {
       (
         _key: unknown,
         updater: (
-          previous: ChatMessageListResponse | undefined,
-        ) => ChatMessageListResponse | undefined,
+          previous:
+            | InfiniteData<ChatMessageListResponse, string | undefined>
+            | undefined,
+        ) =>
+          InfiniteData<ChatMessageListResponse, string | undefined> | undefined,
       ) => {
         messageCache = updater(messageCache) ?? messageCache
       },
@@ -207,8 +226,8 @@ describe('ChatDetailPage 읽음 처리', () => {
 
     emitSocketMessage(incomingMessage)
 
-    expect(messageCache?.items).toHaveLength(1)
-    expect(messageCache?.items[0]?.id).toBe(incomingMessage.id)
+    expect(messageCache?.pages[0]?.items).toHaveLength(1)
+    expect(messageCache?.pages[0]?.items[0]?.id).toBe(incomingMessage.id)
     expect(mocks.markAsRead).toHaveBeenCalledTimes(1)
   })
 
@@ -221,7 +240,7 @@ describe('ChatDetailPage 읽음 처리', () => {
       senderId: 'user-1',
     })
 
-    expect(messageCache?.items).toHaveLength(1)
+    expect(messageCache?.pages[0]?.items).toHaveLength(1)
     expect(mocks.markAsRead).not.toHaveBeenCalled()
   })
 
@@ -232,7 +251,7 @@ describe('ChatDetailPage 읽음 처리', () => {
 
     emitSocketMessage(incomingMessage)
 
-    expect(messageCache?.items).toHaveLength(1)
+    expect(messageCache?.pages[0]?.items).toHaveLength(1)
     expect(mocks.markAsRead).not.toHaveBeenCalled()
   })
 

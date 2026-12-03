@@ -1,1 +1,100 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
 @import 'tailwindcss';
+
+@theme {
+  /* Color */
+  --color-gray-50: #ffffff;
+  --color-gray-100: #f5f5f5;
+  --color-gray-200: #e6e6e6;
+  --color-gray-300: #d9d9d9;
+  --color-gray-400: #b3b3b3;
+  --color-gray-500: #7a7a79;
+
+  --color-black-100: #61605e;
+  --color-black-200: #474643;
+  --color-black-300: #302f2d;
+  --color-black-400: #1e1e1e;
+  --color-black-500: #111111;
+
+  --color-primary-100: #feeeea;
+  --color-primary-200: #fed8d0;
+  --color-primary-300: #fd947f;
+  --color-primary-400: #f9502e;
+  --color-primary-500: #e04829;
+
+  --color-red-500: #fb2c36;
+
+  --color-background-100: #fcfcfc;
+  --color-background-200: #f7f7f7;
+  --color-background-300: #efefef;
+
+  --color-line-100: #f2f2f2;
+  --color-line-200: #e6e6e6;
+
+  /* Font */
+  --font-sans:
+    'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR',
+    sans-serif;
+
+  /* Breakpoint */
+  --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-lg: 75rem; /* 1200px */
+
+  --animate-upload-done: upload-done 1.6s ease-out forwards;
+  --animate-upload-check: upload-check 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)
+    both;
+
+  @keyframes upload-done {
+    0%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes upload-check {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--color-background-100);
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility min-h-page {
+  min-height: calc(100dvh - 55px);
+
+  @variant lg {
+    min-height: calc(100dvh - 89px);
+  }
+}

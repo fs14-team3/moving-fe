@@ -1,3 +1,8 @@
+import AuthGuard from '@/components/auth/AuthGuard'
+import Header from '@/components/layout/Header'
+import TopButton from '@/components/layout/TopButton'
+import Toaster from '@/components/toast/Toaster'
+import QueryProvider from '@/providers/QueryProvider'
 import type { Metadata } from 'next'
 import './globals.css'
 
@@ -9,7 +14,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="ko">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <QueryProvider>
+          <Header />
+          <main>
+            <AuthGuard>{children}</AuthGuard>
+          </main>
+          <Toaster />
+          <TopButton />
+        </QueryProvider>
+      </body>
     </html>
   )
 }

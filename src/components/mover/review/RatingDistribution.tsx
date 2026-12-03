@@ -1,0 +1,46 @@
+import type { MoverDetail } from '@/features/movers/types'
+
+type RatingDistributionProps = {
+  ratingCounts: MoverDetail['ratingCounts']
+  totalCount: number
+}
+
+const RATING_VALUES = [5, 4, 3, 2, 1] as const
+
+export default function RatingDistribution({
+  ratingCounts,
+  totalCount,
+}: RatingDistributionProps) {
+  return (
+    <ul aria-label="평점별 리뷰 분포">
+      {RATING_VALUES.map((rating) => {
+        const count = ratingCounts[rating]
+        const percent = totalCount > 0 ? (count / totalCount) * 100 : 0
+
+        return (
+          <li key={rating} className="flex items-center gap-4">
+            <span className="w-9">{rating}점</span>
+
+            <div
+              role="progressbar"
+              aria-label={`${rating}점 리뷰 비율`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(percent)}
+              aria-valuetext={`${count}개`}
+              className="h-2 w-45 overflow-hidden rounded-2xl bg-background-300"
+            >
+              <div
+                aria-hidden="true"
+                className="h-full rounded-full bg-yellow-300"
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+
+            <span className="text-gray-400">{count}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

@@ -1,0 +1,59 @@
+import api from '@/lib/api'
+import type { components, operations } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
+
+export type ReceivedRequest = Schemas['RequestForMover']
+
+export type ReceivedRequestSort = Schemas['ReceivedRequestSort']
+
+export type ReceivedRequestQuery = NonNullable<
+  operations['listReceivedRequests']['parameters']['query']
+>
+
+// TODO: 백엔드에 전체 건수(totalCount) 추가 요청. 명세에 들어오면 생성된 타입만 사용
+// 아직 명세에 없어서 응답에 있을 때만 '전체 N건'으로 보여준다.
+type ReceivedRequestPage = Schemas['ReceivedRequestListResponse'] & {
+  totalCount?: number
+}
+
+export type QuoteCreate = Schemas['QuoteCreate']
+
+export type RejectedRequest = Schemas['RejectedRequest']
+
+type RejectedRequestQuery = NonNullable<
+  operations['listMyRejectedRequests']['parameters']['query']
+>
+
+export async function getReceivedRequests(query: ReceivedRequestQuery) {
+  const { data } = await api.get<ReceivedRequestPage>(
+    '/movers/me/received-requests',
+    { params: { ...query, moveTypes: query.moveTypes?.join(',') } },
+  )
+  return data
+}
+
+export async function sendQuote(requestId: string, body: QuoteCreate) {
+  const { data } = await api.post<Schemas['SentQuote']>(
+    `/move-requests/${requestId}/quotes`,
+    body,
+  )
+  return data
+}
+
+// 반려 사유는 선택 입력이라 비우면 사유 없이 반려된다.
+export async function rejectRequest(requestId: string, reason?: string) {
+  const { data } = await api.post<RejectedRequest>(
+    `/move-requests/${requestId}/rejections`,
+    { reason },
+  )
+  return data
+}
+
+export async function getRejectedRequests(query: RejectedRequestQuery = {}) {
+  const { data } = await api.get<Schemas['RejectedRequestListResponse']>(
+    '/movers/me/rejections',
+    { params: query },
+  )
+  return data
+}

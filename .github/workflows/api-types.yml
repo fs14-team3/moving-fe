@@ -56,7 +56,7 @@ jobs:
           body: |
             ## 변경점
 
-            moving-be `develop`의 `docs/api/openapi.ko.yaml`로 `src/lib/api-schema.d.ts` 갱신
+            moving-be `develop`의 `docs/api/openapi.yaml`로 `src/lib/api-schema.d.ts` 갱신
 
             ## 이유
 
